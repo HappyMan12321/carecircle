@@ -18,10 +18,15 @@ The browser suite verifies task claiming/completion, transportation acceptance, 
 
 The database suite executes the actual migration in embedded PostgreSQL with anonymous, owner, member and outsider roles. It verifies circle isolation, invitation binding/expiry/decline/one-use, blocked privilege escalation, claims, recurring completion, provider constraints, immutable history, private notifications, idempotent reminders, sole-owner protection, self-leaving, member removal and privileged test cleanup.
 
-**Not verified:** hosted Supabase Auth/PostgREST, real email delivery/recovery, live optional AI provider, GitHub-hosted CI, branch-protection configuration, or Vercel deployment. GitHub authentication and the private remote are now connected; Supabase and Vercel project configuration remains pending. No real messages or provider calls were sent by tests. These external checks require the account configuration in `docs/deployment.md`.
+## Hosted verification
 
-Source is on `feature/carecircle-mvp` with local commit history. `main` contains the repository initialization so the feature can be reviewed as a pull request in the connected private repository. The source archive excludes dependencies, build output, environment secrets, and generated browser reports.
+- [Implementation PR #1](https://github.com/HappyMan12321/carecircle/pull/1) merged after successful GitHub-hosted CI. [Main CI run](https://github.com/HappyMan12321/carecircle/actions/runs/39196527985) passed.
+- [Production deployment](https://vercel.com/care-circle4/carecircle/HkLc4aUxWDvtwXVqzPMmk6v1o9nq) reports Ready and serves [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app) over HTTPS.
+- Live `/`, `/demo`, `/login`, `/register` and `/api/health` return 200. The health response is `status: ok` without secrets. `/api/circles` returns 401, and `/dashboard` redirects unauthenticated visitors to sign-in. HTTPS HSTS and frame-denial headers are present.
+- Supabase migration verification reports version `202610180001`, 11 application tables, 11 RLS-protected tables and 44 authorization policies. Anonymous PostgREST reads of circles, tasks and appointments return no rows.
+- Auth email signups and email verification are enabled. The saved minimum password length is 10, and exact production redirect URLs and Site URL are configured.
+- CI-gated deployment secrets are configured in the GitHub `production` environment. Its initial automated release remains to be verified.
 
-## GitHub publishing follow-up
+**Not verified:** authenticated hosted multi-user workflows, real confirmation/recovery email delivery, optional AI provider, branch-protection configuration, or the complete automated production-release workflow. Custom SMTP is not configured; Supabase's built-in sender is restricted to project-team addresses. The default email templates remain in place and use the implemented PKCE callback; cross-browser token-hash templates require custom SMTP. No real messages or optional AI provider calls were sent by automated tests.
 
-The private repository is [HappyMan12321/carecircle](https://github.com/HappyMan12321/carecircle). GitHub-hosted CI results are published in [Actions](https://github.com/HappyMan12321/carecircle/actions). The local results above remain separate from hosted Supabase or Vercel verification.
+The source archive excludes dependencies, build output, environment secrets, and generated browser reports. The repository remains private. Use a disposable Supabase project and fictional accounts for the opt-in hosted two-user test.

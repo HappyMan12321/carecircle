@@ -4,7 +4,7 @@ A little coordination. A lot of care.
 
 CareCircle is a private family workspace for everyday responsibilities: shared tasks, appointments, transportation, coordination updates, and a neutral view of the week. It helps families notice gaps that disappear in group chats and calendars.
 
-**Delivery status:** implemented with a passing local production build. Source is hosted in the private [HappyMan12321/carecircle repository](https://github.com/HappyMan12321/carecircle). GitHub CI status is available below. Live deployment: **not deployed**; a Supabase project and Vercel project still need to be connected. Hosted multi-user tests are included and require a disposable Supabase project.
+**Live app:** [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app) · [Fictional demo](https://carecircle-plum.vercel.app/demo) · [Private GitHub repository](https://github.com/HappyMan12321/carecircle). The production build and public/private-route smoke checks pass. Supabase is connected with all 11 application tables protected by RLS. Email verification is enabled; family registration and recovery still require a custom SMTP sender. The hosted two-user test requires a separate disposable Supabase project.
 
 [![CI](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml/badge.svg)](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml)
 
@@ -35,10 +35,12 @@ Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses brow
 - [x] Server-only optional AI suggestion adapter; deterministic facts and fallback always available
 - [x] Unit/API tests, executable PostgreSQL authorization tests, demo browser flows, hosted two-user test
 - [x] GitHub Actions, deployment configuration, migration and security documentation
-- [ ] Hosted Supabase configuration and hosted multi-user verification
+- [x] Hosted Supabase schema, RLS, public connection settings and exact production Auth URLs
+- [ ] Custom SMTP, real confirmation/recovery delivery and hosted multi-user verification
 - [x] Private GitHub repository and authenticated Git remote
 - [ ] Branch protection (account-level configuration)
-- [ ] Vercel account/project connection and production deployment
+- [x] Vercel project connection and production deployment
+- [x] CI-gated production deployment credentials configured (verify a complete automated release before relying on it)
 
 ## Stack and architecture
 
@@ -125,7 +127,7 @@ Use feature branches and pull requests. Require the **CI / checks** status, revi
 
 Preferred: Vercel. See [the complete Vercel and EC2 guide](docs/deployment.md). Build: `npm run build`; install: `npm ci`; start on Node: `npm start`. PR previews come from the Git integration. Direct Git production deploys on main are disabled by `vercel.json`; the production workflow deploys the exact successful CI commit when explicitly enabled with deployment secrets. Database changes require a separate reviewed migration step.
 
-The GitHub repository and live CI badge are linked above. Add the verified application URL after Supabase/Vercel configuration and a successful deployment.
+The verified production URL is [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app). Vercel uses Node 24, `npm ci`, `npm run build`, the public Supabase URL/publishable key, the canonical app URL and `AI_SUMMARY_ENABLED=false`. The deployment token is restricted to this project, stored in the GitHub `production` environment, and must be renewed before January 17, 2027. No service-role or AI credential is deployed.
 
 ## Privacy, safety, and limitations
 
