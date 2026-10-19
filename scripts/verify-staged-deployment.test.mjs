@@ -11,7 +11,14 @@ const env = {
 const bypass = { 'fake-bypass': { scope: 'automation-bypass' } };
 const json = (body, status = 200) => Response.json(body, { status });
 
-function fixture({ existing = true, healthStatus = 200, authStatus = 401, html = false } = {}) {
+function fixture({
+  existing = true,
+  healthStatus = 200,
+  authStatus = 401,
+  html = false,
+  deploymentOverrides = {},
+  jobStatus = 'succeeded',
+} = {}) {
   const calls = [];
   const logs = [];
   const request = async (url, options) => {
@@ -20,7 +27,25 @@ function fixture({ existing = true, healthStatus = 200, authStatus = 401, html =
       assert.equal(options.headers.Authorization, 'Bearer fake-api-token');
       assert.equal(url.searchParams.get('teamId'), 'team_test');
       if (options.method === 'PATCH') return json({ protectionBypass: bypass });
-      return json({ id: 'prj_test', name: 'carecircle', protectionBypass: existing ? bypass : {} });
+      if (options.method === 'POST') {
+        assert.equal(url.pathname, '/v10/projects/prj_test/promote/dpl_test');
+        return new Response(null, { status: 201 });
+      }
+      if (url.pathname.startsWith('/v13/deployments/'))
+        return json({
+          id: 'dpl_test',
+          projectId: 'prj_test',
+          url: new URL(deploymentUrl).hostname,
+          readyState: 'READY',
+          target: 'production',
+          ...deploymentOverrides,
+        });
+      return json({
+        id: 'prj_test',
+        name: 'carecircle',
+        protectionBypass: existing ? bypass : {},
+        lastAliasRequest: { toDeploymentId: 'dpl_test', jobStatus },
+      });
     }
     assert.equal(options.headers['x-vercel-protection-bypass'], 'fake-bypass');
     assert.equal(options.headers.Authorization, undefined);
@@ -98,4 +123,42 @@ test('API failures stay safe and do not expose response bodies or credentials', 
     }),
     { message: 'Vercel project API returned HTTP 403.' },
   );
+});
+
+test('promotes only after both checks and waits for the exact deployment to finish aliasing', async () => {
+  const f = fixture();
+  await verifyStagedDeployment({ ...f.options, promote: true });
+  assert.deepEqual(
+    f.calls.slice(1, 3).map((call) => call.url.pathname),
+    ['/api/health', '/api/circles'],
+  );
+  assert.equal(f.calls[4].method, 'POST');
+  assert.equal(f.calls[5].url.pathname, '/v9/projects/prj_test');
+  assert.match(f.logs.at(-1), /successfully promoted/);
+});
+
+test('never requests promotion for a failed check or mismatched deployment', async () => {
+  for (const options of [
+    { healthStatus: 500 },
+    { authStatus: 200 },
+    { deploymentOverrides: { projectId: 'other' } },
+    { deploymentOverrides: { target: 'preview' } },
+    { deploymentOverrides: { readyState: 'ERROR' } },
+    { deploymentOverrides: { url: 'other.vercel.app' } },
+  ]) {
+    const f = fixture(options);
+    await assert.rejects(verifyStagedDeployment({ ...f.options, promote: true }));
+    assert.equal(
+      f.calls.some((call) => call.method === 'POST'),
+      false,
+    );
+  }
+});
+
+test('does not report success when promotion fails or times out', async () => {
+  for (const jobStatus of ['failed', 'pending']) {
+    const f = fixture({ jobStatus });
+    await assert.rejects(verifyStagedDeployment({ ...f.options, promote: true }), /promotion/);
+    assert.doesNotMatch(f.logs.join('\n'), /successfully promoted/);
+  }
 });

@@ -7,6 +7,7 @@ export async function verifyStagedDeployment({
   request = fetch,
   log = console.log,
   pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  promote = false,
 }) {
   const target = new URL(deploymentUrl.trim());
   if (
@@ -24,17 +25,15 @@ export async function verifyStagedDeployment({
   const { VERCEL_TOKEN: token, VERCEL_PROJECT_ID: projectId, VERCEL_ORG_ID: teamId } = env;
   if (!token || !projectId || !teamId) throw new Error('Missing project deployment credentials.');
 
-  async function projectRequest(version, suffix = '', method = 'GET') {
-    const url = new URL(
-      `https://api.vercel.com/${version}/projects/${encodeURIComponent(projectId)}${suffix}`,
-    );
+  async function vercelRequest(path, method = 'GET', expectsJson = true) {
+    const url = new URL(path, 'https://api.vercel.com');
     url.searchParams.set('teamId', teamId);
     let response;
     try {
       response = await request(url, {
         method,
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        ...(method === 'PATCH' ? { body: '{}' } : {}),
+        ...(method !== 'GET' ? { body: '{}' } : {}),
         redirect: 'error',
         signal: AbortSignal.timeout(30_000),
       });
@@ -42,12 +41,20 @@ export async function verifyStagedDeployment({
       throw new Error('Vercel project API could not be reached.');
     }
     if (!response.ok) throw new Error(`Vercel project API returned HTTP ${response.status}.`);
+    if (!expectsJson) return response;
     try {
       return await response.json();
     } catch {
       throw new Error('Vercel project API returned invalid JSON.');
     }
   }
+
+  const projectRequest = (version, suffix = '', method = 'GET', expectsJson = true) =>
+    vercelRequest(
+      `/${version}/projects/${encodeURIComponent(projectId)}${suffix}`,
+      method,
+      expectsJson,
+    );
 
   function automationSecret(project) {
     return Object.entries(project.protectionBypass || {}).find(
@@ -93,12 +100,41 @@ export async function verifyStagedDeployment({
 
   await check('/api/health', 200, (body) => body.data?.status === 'ok' && body.error === null);
   await check('/api/circles', 401, (body) => body.error?.code === 'UNAUTHENTICATED');
+
+  if (promote) {
+    const deployment = await vercelRequest(
+      `/v13/deployments/${encodeURIComponent(target.hostname)}`,
+    );
+    if (
+      !deployment.id?.startsWith('dpl_') ||
+      deployment.projectId !== projectId ||
+      deployment.url !== target.hostname ||
+      deployment.readyState !== 'READY' ||
+      deployment.target !== 'production'
+    )
+      throw new Error('Only the verified, ready production build can be promoted.');
+    await projectRequest('v10', `/promote/${encodeURIComponent(deployment.id)}`, 'POST', false);
+    for (let attempt = 0; attempt < 36; attempt++) {
+      const { lastAliasRequest } = await projectRequest('v9');
+      if (lastAliasRequest?.toDeploymentId === deployment.id) {
+        if (lastAliasRequest.jobStatus === 'succeeded') {
+          log('Verified deployment successfully promoted to production.');
+          return;
+        }
+        if (['failed', 'skipped'].includes(lastAliasRequest.jobStatus))
+          throw new Error('Vercel did not complete the requested production promotion.');
+      }
+      await pause(5000);
+    }
+    throw new Error('Production promotion did not complete within three minutes.');
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     await verifyStagedDeployment({
       deploymentUrl: readFileSync(process.argv[2] || 'deployment-url.txt', 'utf8'),
+      promote: process.argv.includes('--promote'),
     });
   } catch (error) {
     console.error(error instanceof Error ? error.message : 'Staged verification failed.');

@@ -32,7 +32,5 @@ jobs:
       - run: npm exec --yes --package=vercel@64.5.0 -- vercel build --prod --token="$VERCEL_TOKEN"
       - name: Stage the production build
         run: npm exec --yes --package=vercel@64.5.0 -- vercel deploy --prebuilt --prod --skip-domain --token="$VERCEL_TOKEN" > deployment-url.txt
-      - name: Verify staged health and authentication protection
-        run: node scripts/verify-staged-deployment.mjs
-      - name: Promote the healthy release
-        run: npm exec --yes --package=vercel@64.5.0 -- vercel promote "$(cat deployment-url.txt)" --yes --token="$VERCEL_TOKEN"
+      - name: Verify staged health and authentication, then promote
+        run: node scripts/verify-staged-deployment.mjs deployment-url.txt --promote
