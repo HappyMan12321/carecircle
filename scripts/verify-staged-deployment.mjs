@@ -115,7 +115,7 @@ export async function verifyStagedDeployment({
       throw new Error('Only the verified, ready production build can be promoted.');
     await projectRequest('v10', `/promote/${encodeURIComponent(deployment.id)}`, 'POST', false);
     for (let attempt = 0; attempt < 36; attempt++) {
-      const { lastAliasRequest } = await projectRequest('v9');
+      const { lastAliasRequest } = await projectRequest('v9', '?rollbackInfo=true');
       if (lastAliasRequest?.toDeploymentId === deployment.id) {
         if (lastAliasRequest.jobStatus === 'succeeded') {
           log('Verified deployment successfully promoted to production.');
