@@ -25,6 +25,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: node --test scripts/verify-staged-deployment.test.mjs
       - run: npm run test:integration
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e -- e2e/demo.spec.ts
