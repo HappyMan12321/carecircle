@@ -1,18 +1,16 @@
 # Deployment runbook
 
-No GitHub, Supabase, or Vercel destination is connected in this delivered workspace. Complete these account-level steps before calling the app production-ready.
+The private [GitHub repository](https://github.com/HappyMan12321/carecircle) is connected. Supabase and Vercel account-level setup remains before the app can run online.
 
 ## GitHub
 
-Create a private empty repository in your GitHub account. From this project directory, set its real URL and publish the prepared local branch history:
+The local `origin` points to `https://github.com/HappyMan12321/carecircle.git`. The application is developed on `feature/carecircle-mvp` and reviewed through a pull request into `main`.
 
 ```sh
-git remote add origin YOUR_GITHUB_REPOSITORY_URL
-git push -u origin main
 git push -u origin feature/carecircle-mvp
 ```
 
-Open a pull request for the feature branch, review the migration and CI results, then merge using the documented checks. Replace OWNER/REPO in the README badge and add the real repository URL. Require reviews and the CI checks on main, block force-push/direct push, and configure protected GitHub environments for test and production.
+Review the pull request and its GitHub Actions checks before merging. For future changes, create a new feature branch from the latest main. Require reviews and CI checks on main, block force-push/direct push, and configure protected GitHub environments for test and production. Branch-protection configuration remains an account-level step; availability depends on your GitHub plan for private repositories.
 
 ## Supabase
 

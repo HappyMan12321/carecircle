@@ -4,11 +4,9 @@ A little coordination. A lot of care.
 
 CareCircle is a private family workspace for everyday responsibilities: shared tasks, appointments, transportation, coordination updates, and a neutral view of the week. It helps families notice gaps that disappear in group chats and calendars.
 
-**Delivery status:** implemented locally, with a passing production build. No hosted Supabase project, GitHub remote, or Vercel deployment was supplied or provisioned. Live deployment: **not deployed**. GitHub repository: **local Git repository only**. Hosted multi-user tests are included and require a disposable Supabase project. This is an MVP implementation, not a claim that production deployment has been completed.
+**Delivery status:** implemented with a passing local production build. Source is hosted in the private [HappyMan12321/carecircle repository](https://github.com/HappyMan12321/carecircle). GitHub CI status is available below. Live deployment: **not deployed**; a Supabase project and Vercel project still need to be connected. Hosted multi-user tests are included and require a disposable Supabase project.
 
-CI badge template (replace OWNER/REPO after publishing):
-
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml/badge.svg)](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml)
 
 ## Run locally
 
@@ -38,7 +36,8 @@ Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses brow
 - [x] Unit/API tests, executable PostgreSQL authorization tests, demo browser flows, hosted two-user test
 - [x] GitHub Actions, deployment configuration, migration and security documentation
 - [ ] Hosted Supabase configuration and hosted multi-user verification
-- [ ] GitHub remote creation, CI execution on GitHub, branch protection
+- [x] Private GitHub repository and authenticated Git remote
+- [ ] Branch protection (account-level configuration)
 - [ ] Vercel account/project connection and production deployment
 
 ## Stack and architecture
@@ -126,7 +125,7 @@ Use feature branches and pull requests. Require the **CI / checks** status, revi
 
 Preferred: Vercel. See [the complete Vercel and EC2 guide](docs/deployment.md). Build: `npm run build`; install: `npm ci`; start on Node: `npm start`. PR previews come from the Git integration. Direct Git production deploys on main are disabled by `vercel.json`; the production workflow deploys the exact successful CI commit when explicitly enabled with deployment secrets. Database changes require a separate reviewed migration step.
 
-A live URL and real GitHub badge must be added here after account configuration and successful deployment. They are deliberately not fabricated.
+The GitHub repository and live CI badge are linked above. Add the verified application URL after Supabase/Vercel configuration and a successful deployment.
 
 ## Privacy, safety, and limitations
 
