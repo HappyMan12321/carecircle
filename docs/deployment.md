@@ -1,0 +1,62 @@
+# Deployment runbook
+
+No GitHub, Supabase, or Vercel destination is connected in this delivered workspace. Complete these account-level steps before calling the app production-ready.
+
+## GitHub
+
+Create a private empty repository in your GitHub account. From this project directory, set its real URL and publish the prepared local branch history:
+
+```sh
+git remote add origin YOUR_GITHUB_REPOSITORY_URL
+git push -u origin main
+git push -u origin feature/carecircle-mvp
+```
+
+Open a pull request for the feature branch, review the migration and CI results, then merge using the documented checks. Replace OWNER/REPO in the README badge and add the real repository URL. Require reviews and the CI checks on main, block force-push/direct push, and configure protected GitHub environments for test and production.
+
+## Supabase
+
+Use separate test/staging and production projects. Apply the migration to test first. Configure the email templates, verification, redirect allowlist, password rules, and SMTP described in the README. Run the hosted two-user test only against the disposable project. Review backups, point-in-time recovery, Auth abuse limits and database resource limits before real use.
+
+Apply production migrations from a reviewed change with the CLI (`supabase db push`) or the SQL editor. Take a backup and review destructive changes. Never use `supabase db reset` in production. The first migration assumes a new project with no existing profiles; if users already exist, backfill profiles/preferences as the database administrator before app access.
+
+## Vercel (preferred)
+
+1. Import the actual GitHub repository. Choose Next.js, Node 24, project root at this package, install `npm ci`, build `npm run build`, default `.next` output.
+2. Add production and preview environment variables through Vercel's encrypted settings. Public URL/key and app origin must be available at **build** time. Set `AI_SUMMARY_ENABLED=false` initially. No production service-role key is needed. Add the optional `OPENAI_API_KEY` only to server environments when intentionally enabling AI.
+3. Set exact Supabase Auth URLs for production and trusted previews. Prefer stable preview domains or a separate preview Supabase project; never broaden redirects to arbitrary domains.
+4. `vercel.json` disables automatic Git production builds for main while retaining PR/feature previews. To prevent a failed CI run deploying production, use `.github/workflows/deploy.yml`, triggered only by successful main push CI.
+5. Add GitHub production secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and set `ENABLE_VERCEL_DEPLOY=true`. The deployment workflow checks out the **exact tested SHA**, pulls production settings, builds and deploys prebuilt output. Optionally require approval on the production environment. Verify the first run before relying on automation.
+6. Set `ENABLE_LIVE_TESTS=true` and test-environment secrets `TEST_SUPABASE_URL`, `TEST_SUPABASE_ANON_KEY`, `TEST_SUPABASE_SERVICE_ROLE_KEY`. Never expose the service key to fork PR jobs or production clients.
+7. Confirm `/api/health` returns status ok, test registration/email confirmation/recovery, two-user invite/task/ride workflow, and outsider denial. Inspect response headers and ensure no secrets appear in the browser bundle. Add the verified live URL to README.
+
+The CLI in the deployment workflow is resolved from the official npm registry at run time; pin its tested version before your release process requires fully reproducible infrastructure tooling. Vercel access and billing must be configured in your account; no purchase or plan was initiated.
+
+## AWS EC2 alternative
+
+Use this only if Vercel is unavailable. Keep Supabase as managed PostgreSQL/Auth.
+
+1. Provision a supported Linux EC2 host and DNS. Permit 80/443 publicly and restrict SSH to administrators. Install Node 24 LTS, npm, Nginx, Certbot, and PM2 from official sources.
+2. Clone the reviewed GitHub release into `/srv/carecircle`, copy safe configuration to an owner-readable `.env.local`, and set server-only secrets through your host secret-management mechanism. Do not commit environment files.
+3. Run `npm ci`, all checks, and `npm run build`. Start only a verified release: `pm2 start npm --name carecircle -- start -- --hostname 127.0.0.1 --port 3000`; save the process list and configure PM2 startup.
+4. Configure Nginx for your hostname with `proxy_pass http://127.0.0.1:3000`, forwarded host/protocol headers, and a 16 KiB JSON request body limit. Use `certbot --nginx -d YOUR_DOMAIN` for HTTPS and renewal. Keep port 3000 private.
+5. Set `NEXT_PUBLIC_APP_URL=https://YOUR_DOMAIN` and exact Supabase Auth redirects. Test auth cookies, account recovery, private resources and `/api/health` over HTTPS.
+6. Deploy from successful CI artifacts or a successful exact commit. Back up first, apply reviewed database migrations, build in a new release directory and switch/restart atomically. Keep the previous release for rollback; prefer forward database fixes to destructive rollback.
+
+Example Nginx server location:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    client_max_body_size 16k;
+}
+```
+
+## Release verification
+
+A successful local build is not evidence of a successful cloud deployment. Require actual green GitHub checks, a successful Vercel deployment, migration status, working email confirmation/recovery, and the hosted multi-user workflow before admitting real family information. Add operational alerts, retention/deletion policy, and support contacts for launch.

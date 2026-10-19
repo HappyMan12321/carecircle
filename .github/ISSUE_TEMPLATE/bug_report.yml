@@ -1,0 +1,16 @@
+name: Bug report
+description: Report an issue using fictional examples only.
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+      description: Do not include family details, invitation tokens, passwords, or medical information.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
