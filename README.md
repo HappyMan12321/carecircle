@@ -1,0 +1,151 @@
+# CareCircle
+
+A little coordination. A lot of care.
+
+CareCircle is a private family workspace for everyday responsibilities: shared tasks, appointments, transportation, coordination updates, and a neutral view of the week. It helps families notice gaps that disappear in group chats and calendars.
+
+**Delivery status:** implemented with a passing local production build. Source is hosted in the private [HappyMan12321/carecircle repository](https://github.com/HappyMan12321/carecircle). GitHub CI status is available below. Live deployment: **not deployed**; a Supabase project and Vercel project still need to be connected. Hosted multi-user tests are included and require a disposable Supabase project.
+
+[![CI](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml/badge.svg)](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml)
+
+## Run locally
+
+Requirements: Node.js 24, npm, a Supabase PostgreSQL 17 project for private accounts. The landing page and **explicitly fictional** `/demo` work without credentials.
+
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses browser storage under `carecircle-demo-v1`; it never sends demo records to Supabase. Private routes never fall back to fictional data.
+
+## Feature checklist
+
+- [x] Responsive landing page, dashboard, tasks, appointments, family, activity, and settings
+- [x] Email/password registration, verification callback, login/logout, password recovery
+- [x] Server-validated sessions, cookie refresh proxy, protected pages, consistent errors
+- [x] Private circles, recipient preferred name, multiple memberships, secure expiring invitation links
+- [x] Owner/member controls, same-circle assignment constraints, only-owner leave prevention
+- [x] Task creation, claiming, reassignment, acknowledgment, help requests, completion, reopening, filters, deletion
+- [x] Daily/weekly recurrence with persisted occurrence completion records
+- [x] Appointments, notes, responsible members, transportation claims and gap detection
+- [x] Six deterministic gap rules, weekly workload from persisted rows, immutable activity
+- [x] In-app notifications, read state, reminder preference
+- [x] Server-only optional AI suggestion adapter; deterministic facts and fallback always available
+- [x] Unit/API tests, executable PostgreSQL authorization tests, demo browser flows, hosted two-user test
+- [x] GitHub Actions, deployment configuration, migration and security documentation
+- [ ] Hosted Supabase configuration and hosted multi-user verification
+- [x] Private GitHub repository and authenticated Git remote
+- [ ] Branch protection (account-level configuration)
+- [ ] Vercel account/project connection and production deployment
+
+## Stack and architecture
+
+TypeScript, Next.js 16 App Router, React 19, Tailwind CSS 4 with custom design styles, Supabase Auth and PostgreSQL, Zod, Vitest 5, Playwright, npm. Next.js 16 no longer supplies `next lint`; the `lint` script uses the supported ESLint CLI. The production build uses webpack for reproducibility.
+
+```text
+Browser → Next.js Route Handler → Zod + authenticated service → Supabase (user JWT)
+                                                                ↓
+                                               PostgreSQL RLS + constraints + triggers
+```
+
+- `src/components`: focused interface components and forms.
+- `src/features`: permissions, deterministic rules, circle data loading, isolated demo.
+- `src/services`: authenticated application workflows and optional external summary adapter.
+- `src/lib`: validation, errors, database sessions, API client.
+- `supabase/migrations`: reproducible schema, RLS, transaction functions and activity triggers.
+- `src/tests`: unit/API tests and actual migration tests in embedded PostgreSQL (PGlite).
+- `e2e`: browser demo and optional real Supabase workflows.
+
+See [architecture and schema](docs/architecture.md), [API reference](docs/api.md), [security notes](SECURITY.md), and [deployment guide](docs/deployment.md).
+
+## Environment
+
+| Variable                               | Purpose                                                  |
+| -------------------------------------- | -------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase project URL; safe public configuration          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable/anon key; RLS remains mandatory              |
+| `NEXT_PUBLIC_APP_URL`                  | Canonical origin, e.g. `https://carecircle.example.com`  |
+| `AI_SUMMARY_ENABLED`                   | `false` by default; enables optional external suggestion |
+| `OPENAI_API_KEY`                       | Optional server-only provider credential                 |
+| `AI_MODEL`                             | Adapter model, default `gpt-4.1-mini`                    |
+| `TEST_SUPABASE_URL`                    | Dedicated disposable integration-test project            |
+| `TEST_SUPABASE_ANON_KEY`               | Test project's public key, for CI mapping                |
+| `TEST_SUPABASE_SERVICE_ROLE_KEY`       | Test process only; fake-account creation/cleanup         |
+| `E2E_SUPABASE`                         | `true` explicitly enables live browser tests             |
+
+The application runtime does **not** need a service-role key. Never prefix server-only secrets with `NEXT_PUBLIC_`, and never commit `.env.local`.
+
+## Supabase setup and migrations
+
+1. Create a new Supabase PostgreSQL 17 project. Apply `supabase/migrations/202610180001_core.sql` in the SQL editor before creating accounts, or use the Supabase CLI:
+
+   ```sh
+   npx supabase login
+   npx supabase link --project-ref YOUR_PROJECT_REF
+   npx supabase db push
+   ```
+
+2. Enable email/password signups and **Confirm email**. Set minimum password length to 10. Configure SMTP for production; local Supabase mail remains test-only. Configure Auth rate limits and optional CAPTCHA in the provider dashboard.
+3. Set Auth Site URL to your canonical app origin. Add exact redirect URLs for `/auth/callback`, `/auth/callback?next=/reset-password`, and `/auth/confirm`, for localhost and approved deployment origins.
+4. For robust email confirmation across browsers, set the confirmation email link template to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. For recovery use `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`. The PKCE callback is also implemented for the standard provider flow.
+5. Copy the URL and **publishable** key into `.env.local`. Restart the app. Register a fictional account, verify its email, and create a circle.
+6. Create an invitation in **Your circle**, copy its link, and share it with the intended email owner. The link expires in 7 days. No email delivery service is required for invitations.
+
+`supabase/config.toml` provides local ports and email-confirmation settings. With Docker and Supabase CLI installed, `npx supabase start` and `npx supabase db reset` create a local database. `seed.sql` is intentionally empty. Never run a database reset on production.
+
+Apply migrations to staging first, run the authorization tests and hosted workflow, back up production, then apply reviewed forward migrations before deploying dependent code. Do not edit applied migrations. See [migration notes](supabase/migrations/README.md).
+
+## Tests and checks
+
+```sh
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run test:integration
+npx playwright install chromium
+npm run test:e2e
+npm run build
+npm audit --omit=dev
+```
+
+Database integration tests execute the **same SQL migration** in PGlite, a PostgreSQL runtime, with Supabase Auth schema/identity shims and real database roles/RLS. They cover anonymous users, the owner, a member, and an outsider. They do not emulate Supabase Auth or PostgREST; verify those with the hosted test as well.
+
+To run the two-user hosted browser test, set the public app configuration to a dedicated disposable Supabase test project, set the `TEST_*` server credentials, and explicitly set `E2E_SUPABASE=true`. Apply migrations first and allow `http://localhost:3000` in Auth URLs. The test creates only fake `@example.test` users, confirms them through the test admin API, creates and accepts an invitation, claims/completes a task, closes a transportation gap, verifies workload, and cleans up. Never point it at production. Confirmation through the admin API is a test-only substitute for clicking a real email; real SMTP delivery still needs a manual staging check.
+
+## CI and contribution workflow
+
+`.github/workflows/ci.yml` runs on PRs and pushes to `main`: clean install, formatting, lint, types, units, database RLS tests, browser smoke/workflow checks, build, and production dependency audit. Failure artifacts contain fictional test data only. The optional live job runs when the repository variable `ENABLE_LIVE_TESTS=true` and the test-environment secrets are present. Secrets are not provided to fork PRs.
+
+Use feature branches and pull requests. Require the **CI / checks** status, reviews, resolved conversations, and an up-to-date branch before merging to protected `main`; require **CI / live-workflows** once the test project is configured. Disable force pushes and direct pushes. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Deployment
+
+Preferred: Vercel. See [the complete Vercel and EC2 guide](docs/deployment.md). Build: `npm run build`; install: `npm ci`; start on Node: `npm start`. PR previews come from the Git integration. Direct Git production deploys on main are disabled by `vercel.json`; the production workflow deploys the exact successful CI commit when explicitly enabled with deployment secrets. Database changes require a separate reviewed migration step.
+
+The GitHub repository and live CI badge are linked above. Add the verified application URL after Supabase/Vercel configuration and a successful deployment.
+
+## Privacy, safety, and limitations
+
+> CareCircle helps families coordinate everyday responsibilities. It does not provide medical advice or emergency monitoring. Contact qualified professionals or emergency services when appropriate.
+
+Do not enter diagnoses, medication details, or other unnecessary medical information. There is no diagnosis, dosage guidance, treatment guidance, emergency monitoring, insurance processing, location tracking, or hospital integration. Workload counts are neutral and do not measure the full emotional or physical burden of caregiving.
+
+- Notifications are generated when assignments/help/invitations change; deadline/appointment reminders refresh when the notification menu is opened. There is no unattended scheduler, push delivery, or email notification service.
+- Recurrence advances one occurrence per completion, preserving missed occurrences. Daily and weekly intervals use fixed PostgreSQL timestamptz intervals; there are no custom recurrence rules or recipient timezone settings. Weekly workload uses Monday–Sunday UTC, labeled in the UI; dates/times otherwise display in the browser timezone.
+- Activity displays the newest 100 records. Snapshots currently rely on Supabase's configured row limit (default 1,000); add pagination/server aggregates before a circle exceeds that limit.
+- Circle deletion and ownership transfer are intentionally unavailable. The sole owner cannot leave. Task deletion is destructive and asks for confirmation; privileged retention/export workflows are future work.
+- No realtime subscriptions or optimistic concurrency version checks; reload/navigation refreshes circle data. Claims and invitation acceptance are transactionally locked in PostgreSQL.
+- AI is disabled by default. Only aggregate deterministic facts leave the server; no task titles, descriptions, names, diagnoses, or medication information is sent. AI may suggest a coordination discussion; facts always remain deterministic. No live provider call was made during verification.
+- `npm audit --omit=dev` reported zero advisories at delivery. Five high advisory entries remain in the development-only Next ESLint → fast-glob → micromatch → braces chain; npm offers no compatible patched braces release. The affected tooling processes trusted repository patterns, never user input. Recheck and update when an upstream patch is available; do not force an incompatible Next ESLint downgrade.
+- Provider-level abuse protection, retention policy, backups, monitoring, and a production security review remain deployment responsibilities.
+
+## Screenshots
+
+Fictional data only:
+
+![CareCircle desktop dashboard](docs/screenshots/dashboard-desktop.png)
+
+![CareCircle mobile dashboard](docs/screenshots/dashboard-mobile.png)
