@@ -34,11 +34,11 @@ jobs:
         run: npm exec --yes --package=vercel@64.5.0 -- vercel deploy --prebuilt --prod --skip-domain --token="$VERCEL_TOKEN" > deployment-url.txt
       - name: Verify the staged health endpoint
         run: |
-          npm exec --yes --package=vercel@64.5.0 -- vercel curl /api/health --deployment "$(cat deployment-url.txt)" --token="$VERCEL_TOKEN" -- --fail --silent --show-error > health-response.json
+          npm exec --yes --package=vercel@64.5.0 -- vercel curl /api/health --deployment "$(cat deployment-url.txt)" -- --fail --silent --show-error > health-response.json
           node --input-type=module -e 'import fs from "node:fs"; const body=JSON.parse(fs.readFileSync("health-response.json","utf8")); if(body.data?.status!=="ok" || body.error!==null) throw new Error("Staged health check failed");'
       - name: Verify staged authentication protection
         run: |
-          npm exec --yes --package=vercel@64.5.0 -- vercel curl /api/circles --deployment "$(cat deployment-url.txt)" --token="$VERCEL_TOKEN" -- --silent --show-error --output authorization-response.json --write-out '%{http_code}' > authorization-status.txt
+          npm exec --yes --package=vercel@64.5.0 -- vercel curl /api/circles --deployment "$(cat deployment-url.txt)" -- --silent --show-error --output authorization-response.json --write-out '%{http_code}' > authorization-status.txt
           node --input-type=module -e 'import fs from "node:fs"; const status=fs.readFileSync("authorization-status.txt","utf8").trim(); const body=JSON.parse(fs.readFileSync("authorization-response.json","utf8")); if(status!=="401" || body.error?.code!=="UNAUTHENTICATED") throw new Error("Staged authentication check failed");'
       - name: Promote the healthy release
         run: npm exec --yes --package=vercel@64.5.0 -- vercel promote "$(cat deployment-url.txt)" --yes --token="$VERCEL_TOKEN"
