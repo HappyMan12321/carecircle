@@ -44,7 +44,9 @@ function fixture({
         id: 'prj_test',
         name: 'carecircle',
         protectionBypass: existing ? bypass : {},
-        lastAliasRequest: { toDeploymentId: 'dpl_test', jobStatus },
+        ...(url.searchParams.get('rollbackInfo') === 'true'
+          ? { lastAliasRequest: { toDeploymentId: 'dpl_test', jobStatus } }
+          : {}),
       });
     }
     assert.equal(options.headers['x-vercel-protection-bypass'], 'fake-bypass');
@@ -134,6 +136,7 @@ test('promotes only after both checks and waits for the exact deployment to fini
   );
   assert.equal(f.calls[4].method, 'POST');
   assert.equal(f.calls[5].url.pathname, '/v9/projects/prj_test');
+  assert.equal(f.calls[5].url.searchParams.get('rollbackInfo'), 'true');
   assert.match(f.logs.at(-1), /successfully promoted/);
 });
 
