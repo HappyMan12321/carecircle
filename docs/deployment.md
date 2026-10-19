@@ -1,10 +1,19 @@
 # Deployment runbook
 
-The private [GitHub repository](https://github.com/HappyMan12321/carecircle) is connected. Supabase and Vercel account-level setup remains before the app can run online.
+The app is deployed at [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app), connected to the private [GitHub repository](https://github.com/HappyMan12321/carecircle) and Supabase project `ffwxbywndwwvknjhzzbo`. Vercel uses the free Hobby plan and Node 24.
+
+## Current hosted configuration
+
+- Applied migration `202610180001_core.sql` to the initially empty Supabase project in one transaction, recorded version `202610180001`, and verified 11 protected application tables and 44 policies. No production seed data or test accounts were inserted.
+- Configured the Supabase public URL and publishable key in Vercel. Runtime service-role access is unnecessary. AI remains disabled.
+- Set Auth Site URL to `https://carecircle-plum.vercel.app` and exactly three redirects: `/auth/callback`, `/auth/callback?next=/reset-password`, and `/auth/confirm`, all on that origin. Email verification stays enabled; the minimum password length is 10.
+- The default confirmation and recovery templates use the supported PKCE callback. Custom templates are unavailable with the current default sender. Configure custom SMTP before family registrations: the built-in sender only delivers to project-team addresses. After SMTP, apply the token-hash templates below for cross-browser confirmation and recovery, then verify delivery manually.
+- The GitHub `production` environment stores the three Vercel secrets; `ENABLE_VERCEL_DEPLOY=true` enables the existing successful-CI-only workflow. The token is restricted to the CareCircle project and expires January 17, 2027 (renew by January 16). The first complete automated release must be verified.
+- Still pending: custom SMTP, real email confirmation/recovery, a disposable hosted test project, hosted two-user workflow, and branch-protection configuration.
 
 ## GitHub
 
-The local `origin` points to `https://github.com/HappyMan12321/carecircle.git`. The application is developed on `feature/carecircle-mvp` and reviewed through a pull request into `main`.
+The local `origin` points to `https://github.com/HappyMan12321/carecircle.git`. The initial implementation was reviewed in [PR #1](https://github.com/HappyMan12321/carecircle/pull/1) and merged into `main` after green CI. Future changes use a feature branch and pull request.
 
 ```sh
 git push -u origin feature/carecircle-mvp
@@ -24,7 +33,7 @@ Apply production migrations from a reviewed change with the CLI (`supabase db pu
 2. Add production and preview environment variables through Vercel's encrypted settings. Public URL/key and app origin must be available at **build** time. Set `AI_SUMMARY_ENABLED=false` initially. No production service-role key is needed. Add the optional `OPENAI_API_KEY` only to server environments when intentionally enabling AI.
 3. Set exact Supabase Auth URLs for production and trusted previews. Prefer stable preview domains or a separate preview Supabase project; never broaden redirects to arbitrary domains.
 4. `vercel.json` disables automatic Git production builds for main while retaining PR/feature previews. To prevent a failed CI run deploying production, use `.github/workflows/deploy.yml`, triggered only by successful main push CI.
-5. Add GitHub production secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and set `ENABLE_VERCEL_DEPLOY=true`. The deployment workflow checks out the **exact tested SHA**, pulls production settings, builds and deploys prebuilt output. Optionally require approval on the production environment. Verify the first run before relying on automation.
+5. Add GitHub `production` environment secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and set `ENABLE_VERCEL_DEPLOY=true`. The deployment workflow checks out the **exact tested SHA**, pulls production settings, builds and deploys prebuilt output. Optionally require approval on the production environment. Verify the first run before relying on automation.
 6. Set `ENABLE_LIVE_TESTS=true` and test-environment secrets `TEST_SUPABASE_URL`, `TEST_SUPABASE_ANON_KEY`, `TEST_SUPABASE_SERVICE_ROLE_KEY`. Never expose the service key to fork PR jobs or production clients.
 7. Confirm `/api/health` returns status ok, test registration/email confirmation/recovery, two-user invite/task/ride workflow, and outsider denial. Inspect response headers and ensure no secrets appear in the browser bundle. Add the verified live URL to README.
 
