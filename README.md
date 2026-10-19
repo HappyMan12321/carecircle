@@ -4,7 +4,7 @@ A little coordination. A lot of care.
 
 CareCircle is a private family workspace for everyday responsibilities: shared tasks, appointments, transportation, coordination updates, and a neutral view of the week. It helps families notice gaps that disappear in group chats and calendars.
 
-**Live app:** [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app) · [Fictional demo](https://carecircle-plum.vercel.app/demo) · [Private GitHub repository](https://github.com/HappyMan12321/carecircle). The production build and public/private-route smoke checks pass. Supabase is connected with all 11 application tables protected by RLS. Email verification is enabled; family registration and recovery still require a custom SMTP sender. The hosted two-user test requires a separate disposable Supabase project.
+**Live app:** [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app) · [Fictional demo](https://carecircle-plum.vercel.app/demo) · [Private GitHub repository](https://github.com/HappyMan12321/carecircle). The production build and public/private-route smoke checks pass. Supabase is connected with all 11 application tables protected by RLS. Email verification is enabled, and Brevo SMTP plus confirmation/recovery templates are configured. The first real user received the confirmation email and successfully signed in to the dashboard. Password recovery remains to be checked. The hosted two-user test requires a separate disposable Supabase project.
 
 [![CI](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml/badge.svg)](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml)
 
@@ -36,7 +36,8 @@ Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses brow
 - [x] Unit/API tests, executable PostgreSQL authorization tests, demo browser flows, hosted two-user test
 - [x] GitHub Actions, deployment configuration, migration and security documentation
 - [x] Hosted Supabase schema, RLS, public connection settings and exact production Auth URLs
-- [ ] Custom SMTP, real confirmation/recovery delivery and hosted multi-user verification
+- [x] Custom SMTP sender and token-hash confirmation/recovery templates
+- [ ] Password-recovery delivery and hosted multi-user verification
 - [x] Private GitHub repository and authenticated Git remote
 - [ ] Branch protection (account-level configuration)
 - [x] Vercel project connection and production deployment
