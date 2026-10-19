@@ -40,7 +40,7 @@ Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses brow
 - [x] Private GitHub repository and authenticated Git remote
 - [ ] Branch protection (account-level configuration)
 - [x] Vercel project connection and production deployment
-- [x] CI-gated production deployment credentials configured (verify a complete automated release before relying on it)
+- [x] CI-gated production deployment verified, with a successful PR preview and automated main release
 
 ## Stack and architecture
 
