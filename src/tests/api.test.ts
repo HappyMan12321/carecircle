@@ -14,6 +14,10 @@ vi.mock('@/lib/database/server', () => ({
   },
 }));
 import { GET, POST } from '@/app/api/[...path]/route';
+import {
+  GET as fileGet,
+  POST as filePost,
+} from '@/app/api/circles/[circleId]/tasks/[taskId]/completions/[completionId]/files/route';
 beforeEach(() => vi.clearAllMocks());
 describe('API boundary', () => {
   it('rejects unauthenticated requests with the consistent envelope', async () => {
@@ -66,4 +70,29 @@ describe('API boundary', () => {
     expect(r.status).toBe(404);
     expect(await r.json()).toMatchObject({ data: null, error: { code: 'NOT_FOUND' } });
   });
+});
+
+it('attachment endpoints require sign-in and reject foreign-origin uploads', async () => {
+  auth.getUser.mockResolvedValue({ data: { user: null } });
+  const context = {
+    params: Promise.resolve({
+      circleId: '20000000-0000-4000-8000-000000000001',
+      taskId: '30000000-0000-4000-8000-000000000001',
+      completionId: '40000000-0000-4000-8000-000000000001',
+    }),
+  };
+  expect((await fileGet(new Request('http://localhost/api/files'), context)).status).toBe(401);
+  auth.getUser.mockClear();
+  expect(
+    (
+      await filePost(
+        new Request('http://localhost/api/files', {
+          method: 'POST',
+          headers: { origin: 'https://evil.example' },
+        }),
+        context,
+      )
+    ).status,
+  ).toBe(403);
+  expect(auth.getUser).not.toHaveBeenCalled();
 });

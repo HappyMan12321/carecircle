@@ -55,3 +55,11 @@ await fetch(`/api/circles/${circleId}/tasks`, {
 ```
 
 No activity editing/deletion, arbitrary notification creation, member role escalation, circle deletion, or direct raw invitation-token storage endpoint exists.
+
+## Completion details
+
+- `PATCH /api/circles/:circle/completions/:completion` with `{notes}` (up to 4,000 characters), owner/assignee only.
+- `POST /api/circles/:circle/completions/:completion/undo` with `{}`; owner/assignee only, latest unchanged recurring completion or completed one-time task.
+- `GET /api/circles/:circle/tasks/:task/completions/:completion/files` lists private attachments; `?name=` downloads one with authenticated access.
+- `POST` to the files endpoint accepts multipart `file` (4 MB; PDF/JPEG/PNG/WebP/plain text); owner/assignee only. Current circle members may view; former members and outsiders cannot.
+- Circle snapshots retain `undone_at` completion records for history. Counters and member Done tabs exclude them. Files are immutable; editing/replacing and deletion are not supported in this version.

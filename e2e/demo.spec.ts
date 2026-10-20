@@ -12,6 +12,7 @@ test('demo supports claiming, completion, ride acceptance, activity and persiste
   await page.getByRole('button', { name: '+ Claim task' }).first().click();
   await expect(page.getByRole('status')).toContainText('Saved');
   await page.getByRole('button', { name: 'Complete Help with the garden', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close dialog' }).click();
   await page.getByLabel('Filter tasks').selectOption('completed');
   await expect(
     page.getByRole('button', { name: 'Help with the garden', exact: true }),
@@ -181,7 +182,51 @@ test('narrow responsibility layouts and password controls remain readable and fi
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/ui/tasks-mobile.png', fullPage: true });
   await page.goto('/register');
-  await expect(page.getByLabel('Password', { exact: true })).toHaveCSS('font-size', '16px');
+  await expect(page.getByLabel('Password', { exact: true })).toHaveCSS('font-size', '18px');
   await expect(page.getByRole('button', { name: 'Show password', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('completion notes, private demo attachments, undo and member profiles work together', async ({
+  page,
+}) => {
+  await page.goto('/demo?view=tasks&filter=all');
+  await page
+    .getByRole('button', { name: 'Complete Evening check-in with Mom', exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Completion notes & files' })).toBeVisible();
+  await dialog
+    .getByLabel('Completion notes', { exact: true })
+    .fill('Fictional update: called and checked in.');
+  await dialog.getByRole('button', { name: 'Save notes', exact: true }).click();
+  await expect(dialog.getByText('Notes saved.', { exact: true })).toBeVisible();
+  await dialog.getByLabel('Attach a file', { exact: true }).setInputFiles({
+    name: 'example-receipt.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Fictional test receipt'),
+  });
+  await expect(dialog.getByRole('link', { name: 'example-receipt.txt' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close dialog' }).click();
+  await page.getByRole('button', { name: 'Your circle', exact: true }).click();
+  await page
+    .locator('.member-row')
+    .filter({ hasText: 'Maria Chen' })
+    .getByRole('button', { name: /View tasks/ })
+    .click();
+  await expect(dialog.getByRole('button', { name: /To do/ })).toBeVisible();
+  await dialog.getByRole('button', { name: /Done/ }).click();
+  await expect(dialog.getByText('Fictional update: called and checked in.')).toBeVisible();
+  await dialog.getByRole('button', { name: /Evening check-in with Mom/ }).click();
+  await expect(dialog.getByLabel('Completion notes', { exact: true })).toHaveValue(
+    'Fictional update: called and checked in.',
+  );
+  await expect(dialog.getByRole('link', { name: 'example-receipt.txt' })).toBeVisible();
+  await dialog.getByRole('button', { name: /Mark incomplete/ }).click();
+  await expect(dialog.getByText(/Completion undone/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Close dialog' }).click();
+  await page.getByRole('button', { name: /^Tasks \d+$/ }).click();
+  await expect(
+    page.getByRole('button', { name: 'Complete Evening check-in with Mom', exact: true }),
+  ).toBeVisible();
 });

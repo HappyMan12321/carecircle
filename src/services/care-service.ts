@@ -256,6 +256,32 @@ export async function service(method: string, path: string[], body: unknown) {
       return { revoked: true };
     }
   }
+  if (child === 'completions' && rid) {
+    uuidSchema.parse(rid);
+    const { data: completion, error } = await db
+      .from('task_completion_records')
+      .select('id')
+      .eq('circle_id', cid)
+      .eq('id', rid)
+      .maybeSingle();
+    databaseError(error);
+    if (!completion) throw new AppError('NOT_FOUND', 'Completion unavailable.', 404);
+    if (method === 'PATCH' && !action) {
+      const { notes } = z
+        .object({ notes: z.string().trim().max(4000) })
+        .strict()
+        .parse(body);
+      const result = await db.rpc('set_completion_notes', { p_completion: rid, p_notes: notes });
+      databaseError(result.error);
+      return { saved: true };
+    }
+    if (method === 'POST' && action === 'undo') {
+      z.object({}).strict().parse(body);
+      const result = await db.rpc('undo_task_completion', { p_completion: rid });
+      databaseError(result.error);
+      return { reopened: true };
+    }
+  }
   if (child === 'activity') {
     if (method === 'GET') return (await snapshot(cid)).activity;
     if (method === 'POST') {

@@ -28,6 +28,10 @@ export function useCircle(demo: boolean, circleId?: string) {
         } catch {
           d = demoData();
         }
+        d.completions = d.completions.map((c) => ({
+          ...c,
+          id: c.id || `demo-${c.task_id}-${c.completed_at}`,
+        }));
         setData(d);
         setCircles([d.circle]);
       } else {
@@ -121,6 +125,8 @@ export function useCircle(demo: boolean, circleId?: string) {
               } else {
                 if (values.status === 'completed' && t.status !== 'completed') {
                   d.completions.push({
+                    id: crypto.randomUUID(),
+                    notes: '',
                     task_id: t.id,
                     completed_by: DEMO_USER,
                     completed_at: stamp,
@@ -128,7 +134,14 @@ export function useCircle(demo: boolean, circleId?: string) {
                   });
                   event = 'task_completed';
                 }
+                if (t.status === 'completed' && values.status && values.status !== 'completed')
+                  d.completions
+                    .filter((c) => c.task_id === t.id && !c.undone_at)
+                    .forEach((c) => {
+                      c.undone_at = stamp;
+                    });
                 Object.assign(t, values, { updated_at: stamp });
+                if (values.status && values.status !== 'completed') t.completed_at = null;
                 if (values.acknowledged) t.acknowledged_at = stamp;
                 if (values.status === 'needs_help') t.help_requested = true;
                 if (values.status === 'completed') {
@@ -147,6 +160,35 @@ export function useCircle(demo: boolean, circleId?: string) {
                   t.status = 'unassigned';
               }
             }
+          }
+        }
+        if (resource === 'completions') {
+          const c = d.completions.find((c) => c.id === id);
+          if (!c) throw new Error('Completion unavailable.');
+          if (action === 'undo') {
+            const t = d.tasks.find((t) => t.id === c.task_id)!;
+            const latest = d.completions
+              .filter((v) => v.task_id === t.id && !v.undone_at)
+              .sort((a, b) => b.completed_at.localeCompare(a.completed_at))[0];
+            if (latest.id !== c.id) throw new Error('Only the latest completion can be undone.');
+            if (
+              t.recurrence !== 'none' &&
+              (t.updated_at > c.completed_at || !['open', 'unassigned'].includes(t.status))
+            )
+              throw new Error(
+                'This recurring task has changed. Review it before changing its schedule.',
+              );
+            t.status = t.assigned_to ? 'open' : 'unassigned';
+            t.completed_at = null;
+            if (t.recurrence !== 'none') t.due_at = c.occurrence_due_at;
+            t.updated_at = stamp;
+            c.undone_at = stamp;
+            event = 'task_reopened';
+          } else {
+            const notes = String(values.notes || '').trim();
+            if (notes.length > 4000) throw new Error('Notes are too long.');
+            c.notes = notes;
+            event = 'completion_notes_updated';
           }
         }
         if (resource === 'appointments') {

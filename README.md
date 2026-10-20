@@ -91,7 +91,7 @@ The application runtime does **not** need a service-role key. Never prefix serve
 
 ## Supabase setup and migrations
 
-1. Create a new Supabase PostgreSQL 17 project. Apply `supabase/migrations/202610180001_core.sql` in the SQL editor before creating accounts, or use the Supabase CLI:
+1. Create a new Supabase PostgreSQL 17 project. Apply all files in `supabase/migrations/` in timestamp order in the SQL editor before creating accounts, or use the Supabase CLI:
 
    ```sh
    npx supabase login
@@ -161,3 +161,7 @@ Fictional data only:
 ![CareCircle desktop dashboard](docs/screenshots/dashboard-desktop.png)
 
 ![CareCircle mobile dashboard](docs/screenshots/dashboard-mobile.png)
+
+### Completion details and member profiles
+
+Completing a task opens completion history with notes, private file uploads and a Mark incomplete action. Reopening updates workload counts, retains annotations, and restores the previous due date for an unchanged latest recurring occurrence. The Your circle page offers a small member profile with To do and Done tabs; completed work is attributed to the person who completed it. Text uses a larger consistent scale (14 px supporting labels, 16–18 px reading text). Files support PDF, JPG, PNG, WebP and plain text, up to 4 MB each; the fictional demo stores small files only in browser storage.

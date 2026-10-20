@@ -109,6 +109,8 @@ export function TaskList({
                   onClick={() =>
                     void mutate(`tasks/${t.id}`, 'PATCH', {
                       status: t.status === 'completed' ? 'open' : 'completed',
+                    }).then(() => {
+                      if (t.status !== 'completed') onEdit(t);
                     })
                   }
                 >

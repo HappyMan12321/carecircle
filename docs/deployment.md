@@ -67,3 +67,7 @@ location / {
 ## Release verification
 
 A successful local build is not evidence of a successful cloud deployment. Require actual green GitHub checks, a successful Vercel deployment, migration status, working email confirmation/recovery, and the hosted multi-user workflow before admitting real family information. Add operational alerts, retention/deletion policy, and support contacts for launch.
+
+## Task completion and member profiles (October 19, 2026)
+
+Applied `202610190001_completion_notes.sql` and `202610190002_task_files.sql` in one SQL-editor transaction, recorded both versions and verified the private task-files bucket and 4 MB cap before releasing dependent code. The additive fields retain existing completion records; no real-family test data was inserted or edited. Files remain restricted to current circle members; owner/assignee writes use the existing authorization model. Reverting code should retain notes/files/history and restore the old task guard only if necessary, rather than dropping data.

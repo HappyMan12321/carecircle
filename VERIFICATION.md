@@ -7,9 +7,9 @@ Verified locally with Node 24 and npm. Browser checks for this UI batch use an i
 | Prettier formatting                        | Passed                                                                          |
 | ESLint                                     | Passed                                                                          |
 | TypeScript                                 | Passed                                                                          |
-| Vitest unit/API/summary tests              | 33 passed                                                                       |
-| PostgreSQL migration/RLS integration tests | 20 passed                                                                       |
-| Playwright local UI regression suite       | 9 passed; opt-in hosted suite not run                                           |
+| Vitest unit/API/summary tests              | 37 passed                                                                       |
+| PostgreSQL migration/RLS integration tests | 22 passed                                                                       |
+| Playwright local UI regression suite       | 10 passed; opt-in hosted suite not run                                          |
 | Optimized Next.js production build         | Passed                                                                          |
 | Production dependency audit                | Zero known vulnerabilities                                                      |
 | Development dependency audit               | Five high advisory entries in the lint glob chain; no compatible patch reported |
@@ -34,3 +34,9 @@ The database suite executes the actual migration in embedded PostgreSQL with ano
 **Not verified:** the opt-in automated hosted two-user suite, optional AI provider, or branch-protection configuration. A separate disposable test project is still required for the hosted suite. Cross-browser invitation continuation is covered by mocked Auth callback/service tests; no new real signup emails were sent by automated tests. The full UI/UX backlog remains open beyond this first batch.
 
 The source archive excludes dependencies, build output, environment secrets, and generated browser reports. The repository remains private. Use a disposable Supabase project and fictional accounts for the opt-in hosted two-user test.
+
+## Completion and profile update
+
+Local checks pass for completion notes, browser-only demo file upload/persistence, reopening, member To do/Done profiles and larger text. The database suite executes both new migrations (Storage policies against a minimal Storage schema), verifies owner/assignee notes, outsider denial, completion undo and recurring-date restoration/conflict protection. API tests verify sign-in and origin enforcement for files. Unit tests verify safe filenames/types/sizes and undo-aware workload counts. Production build passes.
+
+The two forward migrations (`202610190001`, `202610190002`) were applied together in a transaction through the CareCircle Supabase SQL editor and recorded in migration history. The resulting task-files bucket is private with a 4,194,304-byte limit. Existing family records were not edited. End-to-end authenticated hosted file transfer has not yet been exercised with a real user file; automated local transfer uses fictional browser-only data.

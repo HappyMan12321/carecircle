@@ -72,6 +72,7 @@ test('two verified users coordinate a persisted private circle end to end', asyn
     await member
       .getByRole('button', { name: 'Complete Fictional grocery errand', exact: true })
       .click();
+    await member.getByRole('dialog').getByRole('button', { name: 'Close dialog' }).click();
     await member.getByLabel('Filter tasks').selectOption('completed');
     await expect(
       member.getByRole('button', { name: 'Fictional grocery errand', exact: true }),
