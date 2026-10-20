@@ -1,6 +1,6 @@
 'use client';
 import { useDraft } from '@/components/draft-protection';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MessageCircle, Plus } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Activity, CircleData, Task, Appointment } from '@/types/domain';
@@ -21,6 +21,17 @@ export function ActivityFeed({
     [hasMore, setHasMore] = useState(data.activity.length === 100),
     [historyError, setHistoryError] = useState(''),
     [historyBusy, setHistoryBusy] = useState(false);
+  // Keep previously viewed entries when automatic refresh shifts the newest page.
+  useEffect(() => {
+    const timer = setTimeout(
+      () =>
+        setOlder((previous) => [
+          ...new Map([...previous, ...data.activity].map((event) => [event.id, event])).values(),
+        ]),
+      0,
+    );
+    return () => clearTimeout(timer);
+  }, [data.activity]);
   const events = [...new Map([...older, ...data.activity].map((a) => [a.id, a])).values()].sort(
     (a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id),
   );

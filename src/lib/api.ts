@@ -4,6 +4,7 @@ export async function api<T = unknown>(path: string, method = 'GET', body?: unkn
     headers: { 'Content-Type': 'application/json' },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     cache: 'no-store',
+    ...(method === 'GET' ? { signal: AbortSignal.timeout(15000) } : {}),
   });
   const payload = await response
     .json()
