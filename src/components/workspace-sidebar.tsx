@@ -1,4 +1,5 @@
 'use client';
+import { useDraft } from '@/components/draft-protection';
 import { useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -48,6 +49,7 @@ export function WorkspaceSidebar({
   onError: (v: string) => void;
 }) {
   const router = useRouter();
+  const draft = useDraft();
   const narrow = useSyncExternalStore(
     (callback) => {
       const q = matchMedia('(max-width:800px)');
@@ -79,7 +81,7 @@ export function WorkspaceSidebar({
             aria-label="Switch care circle"
             value={data?.circle.id || ''}
             onChange={(e) => {
-              if (!demo) router.push(`/circles/${e.target.value}`);
+              if (!demo && draft.discard()) router.push(`/circles/${e.target.value}`);
             }}
           >
             {!circles.length && <option value="">Create your first circle</option>}
@@ -128,6 +130,7 @@ export function WorkspaceSidebar({
             className="icon-btn"
             aria-label={demo ? 'Exit demo' : 'Sign out'}
             onClick={async () => {
+              if (!draft.discard()) return;
               if (!demo) {
                 try {
                   await api('auth/logout', 'POST', {});

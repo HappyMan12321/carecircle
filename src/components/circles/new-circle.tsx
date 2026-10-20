@@ -1,10 +1,12 @@
 'use client';
+import { useDraft } from '@/components/draft-protection';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Heart } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Logo, Safety } from '@/components/ui/primitives';
 export function NewCircleForm() {
+  const draft = useDraft();
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   return (
@@ -17,14 +19,14 @@ export function NewCircleForm() {
           <Heart size={24} />
         </span>
         <div className="eyebrow">BRING YOUR PEOPLE TOGETHER</div>
-        <h1>
-          Every circle starts
-          <br />
-          with someone who cares.
-        </h1>
-        <p>Create a private place to coordinate everyday responsibilities.</p>
+        <h1>Create your care circle</h1>
+        <p>
+          Create a private place to coordinate everyday responsibilities. Circle members can view
+          shared tasks, notes and attached files.
+        </p>
         <form
           className="form-grid single"
+          onChange={draft.changed}
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
@@ -35,6 +37,7 @@ export function NewCircleForm() {
                 description: f.get('description'),
                 preferred_name: f.get('preferred_name'),
               });
+              draft.saved();
               window.location.assign(`/circles/${data.id}`);
             } catch (e) {
               setError(e instanceof Error ? e.message : 'Unable to create circle.');
@@ -75,6 +78,9 @@ export function NewCircleForm() {
             <ArrowRight size={16} />
           </button>
         </form>
+        <Link className="text-btn" href="/dashboard">
+          Back to dashboard
+        </Link>
         <Safety />
       </section>
     </main>

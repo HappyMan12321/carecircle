@@ -1,7 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Bell, Menu, ChevronRight } from 'lucide-react';
 import { Avatar } from '@/components/ui/primitives';
+import { autoRefresh } from '@/lib/auto-refresh';
 import { api } from '@/lib/api';
 import type { Notification } from '@/types/domain';
 export function WorkspaceTopbar({
@@ -18,7 +20,34 @@ export function WorkspaceTopbar({
   onError: (v: string) => void;
 }) {
   const [notifications, setNotifications] = useState<Notification[] | null>(null),
-    [notificationOpen, setNotificationOpen] = useState(false);
+    [notificationOpen, setNotificationOpen] = useState(false),
+    [notificationError, setNotificationError] = useState('');
+  const request = useRef(0);
+  const refresh = useCallback(async () => {
+    if (document.visibilityState !== 'visible') return;
+    const version = ++request.current;
+    try {
+      const items = demo ? [] : await api<Notification[]>('notifications');
+      if (request.current !== version) return;
+      setNotifications(items);
+      setNotificationError('');
+    } catch {
+      if (request.current === version)
+        setNotificationError('Notifications could not be checked. Try again.');
+    }
+  }, [demo]);
+  useEffect(() => {
+    const timer = setTimeout(() => void refresh(), 0);
+    const stop = autoRefresh(() => void refresh());
+    return () => {
+      clearTimeout(timer);
+      stop();
+      // Invalidate in-flight responses when this workspace unmounts.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      request.current++;
+    };
+  }, [refresh]);
+  const unread = notifications?.filter((n) => !n.read_at).length || 0;
   return (
     <header className="topbar">
       <div className="breadcrumbs">
@@ -52,31 +81,62 @@ export function WorkspaceTopbar({
             className="icon-btn notification-button"
             aria-label="Notifications"
             aria-expanded={notificationOpen}
-            onClick={async () => {
+            title={notificationError || `${unread} unread notifications`}
+            onClick={() => {
               setNotificationOpen(!notificationOpen);
-              if (!notificationOpen) {
-                try {
-                  setNotifications(demo ? [] : await api<Notification[]>('notifications'));
-                } catch (e) {
-                  onError(e instanceof Error ? e.message : 'Unable to load notifications.');
-                }
-              }
+              if (!notificationOpen) void refresh();
             }}
           >
             <Bell size={19} />
-            {notifications?.some((n) => !n.read_at) && <i />}
+            {unread > 0 && <i aria-hidden="true" />}
+            {notificationError && (
+              <span className="notification-warning" aria-hidden="true">
+                !
+              </span>
+            )}
           </button>
           {notificationOpen && (
             <section className="notification-popover">
-              <h3>Notifications</h3>
-              {notifications === null ? (
+              <h3>Notifications {unread > 0 ? `(${unread} unread)` : ''}</h3>
+              <p className="muted">
+                Reminders appear here while you use CareCircle. No email or phone alerts are sent.
+              </p>
+              {notificationError && (
+                <div role="alert">
+                  <p>{notificationError}</p>
+                  <button className="text-btn" onClick={() => void refresh()}>
+                    Try again
+                  </button>
+                </div>
+              )}
+              {notifications === null && !notificationError ? (
                 <p>Loading…</p>
-              ) : !notifications.length ? (
+              ) : notifications?.length === 0 && !notificationError ? (
                 <p>You’re all caught up.</p>
               ) : (
-                notifications.map((n) => (
+                notifications?.map((n) => (
                   <div className="notification-item" key={n.id}>
                     <p>{n.message}</p>
+                    <small>
+                      {new Date(n.created_at).toLocaleString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: 'numeric',
+                        minute: '2-digit',
+                      })}
+                    </small>
+                    {n.circle_id && (
+                      <Link
+                        className="text-btn"
+                        onClick={() => setNotificationOpen(false)}
+                        href={`/circles/${n.circle_id}/${['transportation_gap', 'appointment_reminder'].includes(n.kind) ? 'appointments' : 'tasks'}`}
+                      >
+                        View{' '}
+                        {['transportation_gap', 'appointment_reminder'].includes(n.kind)
+                          ? 'appointments'
+                          : 'tasks'}
+                      </Link>
+                    )}
                     {n.read_at ? (
                       <small>Read</small>
                     ) : (
@@ -84,9 +144,11 @@ export function WorkspaceTopbar({
                         className="text-btn"
                         onClick={async () => {
                           try {
+                            request.current++;
                             await api(`notifications/${n.id}`, 'PATCH', { read: true });
-                            setNotifications(
-                              notifications.map((item) =>
+                            request.current++;
+                            setNotifications((previous) =>
+                              (previous || []).map((item) =>
                                 item.id === n.id
                                   ? { ...item, read_at: new Date().toISOString() }
                                   : item,

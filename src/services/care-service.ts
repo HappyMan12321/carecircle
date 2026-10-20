@@ -16,7 +16,12 @@ import {
 import { z } from 'zod';
 import { detectGaps, workload, fallbackSummary } from '@/features/summaries/rules';
 import type { CircleData, Role } from '@/types/domain';
-export async function service(method: string, path: string[], body: unknown) {
+export async function service(
+  method: string,
+  path: string[],
+  body: unknown,
+  query = new URLSearchParams(),
+) {
   const { db, user } = await requireUser();
   async function membership(cid: string, owner = false) {
     uuidSchema.parse(cid);
@@ -51,6 +56,7 @@ export async function service(method: string, path: string[], body: unknown) {
         .select('*')
         .eq('circle_id', cid)
         .order('created_at', { ascending: false })
+        .order('id', { ascending: false })
         .limit(100),
       db.from('task_completion_records').select('*').eq('circle_id', cid),
     ]);
@@ -283,7 +289,24 @@ export async function service(method: string, path: string[], body: unknown) {
     }
   }
   if (child === 'activity') {
-    if (method === 'GET') return (await snapshot(cid)).activity;
+    if (method === 'GET') {
+      let page = db
+        .from('activity_events')
+        .select('*')
+        .eq('circle_id', cid)
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
+      const before = query.get('before'),
+        beforeId = query.get('before_id');
+      if (before || beforeId) {
+        const stamp = z.iso.datetime({ offset: true }).parse(before);
+        const id = uuidSchema.parse(beforeId);
+        page = page.or(`created_at.lt.${stamp},and(created_at.eq.${stamp},id.lt.${id})`);
+      }
+      const { data, error } = await page.limit(101);
+      databaseError(error);
+      return { items: (data || []).slice(0, 100), hasMore: (data || []).length > 100 };
+    }
     if (method === 'POST') {
       const input = updateSchema.parse(body);
       const { error } = await db.rpc('post_update', { p_circle: cid, p_message: input.message });
@@ -299,7 +322,26 @@ export async function service(method: string, path: string[], body: unknown) {
       return workload(s.tasks, s.appointments, s.members, s.completions);
     if (child === 'summary' && method === 'POST') {
       const { dailySummary } = await import('@/services/summary-service');
-      return dailySummary(fallbackSummary(s.tasks, s.appointments, s.completions));
+      const input = z
+        .object({
+          time_zone: z
+            .string()
+            .max(100)
+            .refine((value) => {
+              try {
+                new Intl.DateTimeFormat('en-US', { timeZone: value });
+                return true;
+              } catch {
+                return false;
+              }
+            }, 'Choose a valid time zone.')
+            .optional(),
+        })
+        .strict()
+        .parse(body);
+      return dailySummary(
+        fallbackSummary(s.tasks, s.appointments, s.completions, new Date(), input.time_zone),
+      );
     }
   }
   if (child === 'tasks' || child === 'appointments') {
@@ -359,7 +401,14 @@ export async function service(method: string, path: string[], body: unknown) {
         await membership(cid, true);
       const input =
         table === 'tasks' ? taskPatchSchema.parse(body) : appointmentPatchSchema.parse(body);
-      const values: Record<string, unknown> = { ...input };
+      const { expected_updated_at: expected, ...changes } = input;
+      if (expected && expected !== item?.updated_at)
+        throw new AppError(
+          'CONFLICT',
+          'This item changed while you were editing. Reopen it to review the latest details.',
+          409,
+        );
+      const values: Record<string, unknown> = { ...changes };
       if (table === 'appointments') {
         const merged = { ...item, ...input };
         appointmentSchema.parse(
@@ -375,14 +424,16 @@ export async function service(method: string, path: string[], body: unknown) {
         values.acknowledged_at = values.acknowledged ? new Date().toISOString() : null;
         delete values.acknowledged;
       }
-      const { data, error } = await db
-        .from(table)
-        .update(values)
-        .eq('circle_id', cid)
-        .eq('id', rid)
-        .select()
-        .single();
+      let update = db.from(table).update(values).eq('circle_id', cid).eq('id', rid);
+      if (expected) update = update.eq('updated_at', expected);
+      const { data, error } = await update.select().maybeSingle();
       databaseError(error);
+      if (!data)
+        throw new AppError(
+          'CONFLICT',
+          'This item changed while you were editing. Reopen it to review the latest details.',
+          409,
+        );
       return data;
     }
     if (method === 'DELETE' && rid) {

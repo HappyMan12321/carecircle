@@ -105,6 +105,23 @@ export default function Landing() {
             <p>A kind, neutral view of the week, with room for everyone’s contribution.</p>
           </article>
         </section>
+        <section className="landing-features" aria-label="How CareCircle works">
+          <div>
+            <h2>From family chat to a shared plan.</h2>
+          </div>
+          <article>
+            <h3>1. Create a circle</h3>
+            <p>Name your shared space and the person you care for.</p>
+          </article>
+          <article>
+            <h3>2. Invite your family</h3>
+            <p>Create a private invitation link and share it with each person.</p>
+          </article>
+          <article>
+            <h3>3. Share the work</h3>
+            <p>Assign tasks, arrange rides and leave notes when things are done.</p>
+          </article>
+        </section>
         <section className="landing-bottom">
           <span aria-hidden="true">✳</span>
           <h2>You don’t have to do it all.</h2>

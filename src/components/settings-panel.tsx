@@ -1,4 +1,5 @@
 'use client';
+import { useDraft } from '@/components/draft-protection';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
@@ -15,6 +16,8 @@ export function SettingsPanel({
   demo: boolean;
   onSaved: () => void;
 }) {
+  const accountDraft = useDraft(),
+    circleDraft = useDraft();
   const [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false),
     [preference, setPreference] = useState<boolean | null>(demo ? true : null);
@@ -52,6 +55,7 @@ export function SettingsPanel({
         await api('profile', 'PATCH', { display_name: f.get('display_name') });
         await api('preferences', 'PATCH', { in_app_reminders: f.get('in_app_reminders') === 'on' });
       }
+      (circle ? circleDraft : accountDraft).saved();
       setMessage('Your changes are saved.');
       onSaved();
     } catch (e) {
@@ -64,7 +68,11 @@ export function SettingsPanel({
     <div className="settings-grid">
       <section className="panel padded">
         <h2>Your account</h2>
-        <form className="form-grid single" onSubmit={(e) => void save(e)}>
+        <form
+          className="form-grid single"
+          onChange={accountDraft.changed}
+          onSubmit={(e) => void save(e)}
+        >
           <label>
             Your preferred name
             <input name="display_name" required maxLength={80} defaultValue={displayName} />
@@ -82,6 +90,10 @@ export function SettingsPanel({
               In-app deadline and appointment reminders
             </label>
           )}
+          <p className="muted">
+            Reminders appear in the notification bell while you use CareCircle. Email, SMS and push
+            reminders are not enabled.
+          </p>
           <button className="btn primary" disabled={busy || preference === null}>
             Save preferences
           </button>
@@ -93,7 +105,11 @@ export function SettingsPanel({
       {data.role === 'owner' && (
         <section className="panel padded">
           <h2>Circle details</h2>
-          <form className="form-grid single" onSubmit={(e) => void save(e, true)}>
+          <form
+            className="form-grid single"
+            onChange={circleDraft.changed}
+            onSubmit={(e) => void save(e, true)}
+          >
             <label>
               Circle name
               <input name="name" required maxLength={160} defaultValue={data.circle.name} />
@@ -121,6 +137,39 @@ export function SettingsPanel({
           </form>
         </section>
       )}
+      <section className="panel padded">
+        <h2>Your information</h2>
+        <p>
+          Current circle members can view shared tasks, notes and files. Only circle owners manage
+          membership. File downloads require sign-in.
+        </p>
+        <button
+          type="button"
+          className="btn secondary"
+          onClick={() => {
+            const blob = new Blob(
+              [JSON.stringify({ exported_at: new Date().toISOString(), circle: data }, null, 2)],
+              { type: 'application/json' },
+            );
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'carecircle-data.json';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }}
+        >
+          Download current circle data
+        </button>
+        <p className="muted">
+          Includes the currently loaded tasks, appointments, members, completions and latest 100
+          activity updates. Attached files are downloaded separately from task details. Store this
+          download privately.
+        </p>
+        <Link className="text-btn" href="/help">
+          Privacy and help
+        </Link>
+      </section>
       {message && (
         <p role="status" className="alert">
           {message}

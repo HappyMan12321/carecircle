@@ -76,9 +76,7 @@ export function Dashboard({
       <div className="welcome">
         <div>
           <div className="eyebrow">A LITTLE TEAMWORK. A LOT OF CARE.</div>
-          <h1>
-            It takes a circle<span>.</span>
-          </h1>
+          <h1>Today’s care</h1>
           <p>
             Here’s what’s happening with{' '}
             {data.circle.care_recipients?.[0]?.preferred_name || 'your family'}’s care today.
@@ -247,6 +245,7 @@ export function Dashboard({
             onEdit={onTask}
             onNew={onNewTask}
             compact
+            filter="mine"
             pending={pending}
           />
           <div className="lower-grid">
@@ -295,7 +294,9 @@ export function Dashboard({
                     setSummary(
                       demo
                         ? fallbackSummary(data.tasks, data.appointments, data.completions)
-                        : await api(`circles/${data.circle.id}/summary`, 'POST', {}),
+                        : await api(`circles/${data.circle.id}/summary`, 'POST', {
+                            time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                          }),
                     );
                   } catch (e) {
                     setError(e instanceof Error ? e.message : 'Summary unavailable.');
@@ -347,7 +348,7 @@ export function Workload({ data }: { data: CircleData }) {
       <div className="panel-heading">
         <div>
           <h2>Sharing the care</h2>
-          <p>This week · Mon–Sun (UTC)</p>
+          <p>This week · Mon–Sun (your time zone)</p>
         </div>
         <span className="badge soft">Weekly</span>
       </div>

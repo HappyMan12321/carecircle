@@ -29,7 +29,7 @@ async function handler(request: NextRequest, context: { params: Promise<{ path: 
       }
     }
     const { path } = await context.params;
-    const data = await service(request.method, path, body);
+    const data = await service(request.method, path, body, request.nextUrl.searchParams);
     return ok(data, request.method === 'POST' && path.length === 1 ? 201 : 200);
   } catch (error) {
     return fail(error);

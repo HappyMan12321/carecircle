@@ -8,6 +8,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       '/login',
       '/register',
       '/forgot-password',
+      '/help',
       '/reset-password',
       `/invitations/${'a'.repeat(64)}`,
       '/not-a-page',
@@ -56,7 +57,7 @@ test('calendar navigates, preserves the day, filters events and opens their deta
   page,
 }) => {
   await page.goto('/demo?view=calendar');
-  await expect(page.getByRole('heading', { name: 'Your circle, day by day.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Calendar', exact: true })).toBeVisible();
   const today = new Date();
   const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   await page.getByRole('button', { name: 'Today', exact: true }).click();
@@ -85,8 +86,8 @@ test('calendar appointments open their details and task completion updates the s
   await page.goto('/demo?view=calendar');
   await page.getByRole('button', { name: /To do.*Sunday lunch together/ }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Status', { exact: true }).selectOption('completed');
-  await dialog.getByRole('button', { name: 'Save changes', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Complete task', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Close dialog', exact: true }).click();
   await expect(
     page.getByRole('button', { name: /Completed.*Sunday lunch together/ }),
   ).toBeVisible();
@@ -96,7 +97,8 @@ test('calendar appointments open their details and task completion updates the s
   const label = tomorrow.toLocaleDateString('en-US', { dateStyle: 'full' });
   await page.getByRole('button', { name: new RegExp(`^${label},`) }).click();
   await page.getByRole('button', { name: /Scheduled.*Routine check-up/ }).click();
-  await expect(dialog.getByLabel('Appointment title')).toHaveValue('Routine check-up');
+  await expect(dialog.getByRole('heading', { name: 'Routine check-up' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Edit appointment' })).toBeVisible();
 });
 
 test('resizing keeps drafts and controls usable, and wide task columns stay aligned', async ({
@@ -114,6 +116,7 @@ test('resizing keeps drafts and controls usable, and wide task columns stay alig
     ).toBeLessThan(1);
   await page.getByRole('button', { name: 'Sunday lunch together', exact: true }).click();
   const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Edit task', exact: true }).click();
   await dialog.getByLabel('Task title', { exact: true }).fill('Responsive review draft');
   for (const width of [1024, 768, 390, 320, 1440]) {
     await page.setViewportSize({ width, height: 800 });

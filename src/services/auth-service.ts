@@ -27,6 +27,27 @@ export async function authService(action: string, body: unknown, base: string) {
       );
     return { message: 'Check your email to verify your account before signing in.' };
   }
+  if (action === 'resend') {
+    const { email } = z
+      .object({ email: z.email().max(254) })
+      .strict()
+      .parse(body);
+    const { error } = await db.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: `${base}/auth/callback` },
+    });
+    if (error)
+      throw new AppError(
+        'AUTH_ERROR',
+        'Please wait a minute before requesting another confirmation email.',
+        429,
+      );
+    return {
+      message:
+        'If confirmation is needed, a new email has been sent. Check your inbox and Junk folder.',
+    };
+  }
   if (action === 'login') {
     const input = z
       .object({ email: z.email(), password: z.string().min(1).max(128) })

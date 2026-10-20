@@ -47,6 +47,22 @@ export function CareCalendar({
   const heading = selected.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   return (
     <div className="calendar-layout">
+      <div className="calendar-view-controls">
+        <label>
+          Choose a day
+          <input
+            type="date"
+            aria-label="Choose a day"
+            value={selectedKey}
+            onChange={(e) => {
+              if (e.target.value) onDate(e.target.value);
+            }}
+          />
+        </label>
+        <button className="btn secondary" onClick={() => onDate(today)}>
+          Go to today
+        </button>
+      </div>
       <section className="panel calendar-panel" aria-label="Care circle calendar">
         <div className="calendar-toolbar">
           <h2 aria-live="polite">{heading}</h2>
@@ -107,6 +123,11 @@ export function CareCalendar({
                 onClick={() => onDate(key)}
               >
                 <span>{day.getDate()}</span>
+                {items.length > 1 && (
+                  <small className="calendar-day-count" aria-hidden="true">
+                    {items.length}
+                  </small>
+                )}
                 <span className="calendar-markers" aria-hidden="true">
                   {Object.keys(kinds)
                     .filter((kind) => items.some((e) => e.kind === kind))
@@ -128,8 +149,9 @@ export function CareCalendar({
         </div>
         <p className="calendar-timezone">
           Dates and times follow your device’s time zone. Appointments appear on their scheduled
-          date; completed tasks appear on the day they were finished. Repeating tasks show their
-          next due occurrence.
+          date; completed tasks appear on the day they were finished. Repeating tasks show only
+          their next due occurrence; future repeats are not shown. An empty day does not rule out
+          future repeating tasks.
         </p>
       </section>
       <section className="panel calendar-agenda" aria-label="Selected day events">

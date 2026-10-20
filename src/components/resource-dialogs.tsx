@@ -1,11 +1,12 @@
 'use client';
 import { useState } from 'react';
 import type { Task, Appointment, CircleData } from '@/types/domain';
-import { Modal, formatDate, type Mutation } from '@/components/ui/primitives';
+import { Modal, formatDate, statusLabel, type Mutation } from '@/components/ui/primitives';
 import { CompletionHistory } from '@/components/tasks/completion-history';
 import { TaskForm } from '@/components/tasks/task-form';
 import { AppointmentForm } from '@/components/appointments/appointment-form';
 import { canEditTask } from '@/features/auth/permissions';
+import { useDraft } from '@/components/draft-protection';
 export function ResourceDialogs({
   data,
   userId,
@@ -28,124 +29,168 @@ export function ResourceDialogs({
   setAppointmentModal: (v: Appointment | 'new' | null) => void;
 }) {
   const [actionError, setActionError] = useState('');
-  async function act(path: string, method: string, body?: unknown) {
+  const [editing, setEditing] = useState<Task | Appointment | null>(null);
+  const draft = useDraft();
+  const close = () => {
+    if (!pending && draft.discard()) {
+      setTaskModal(null);
+      setAppointmentModal(null);
+    }
+  };
+  async function act(path: string, method: string, body?: unknown, keepOpen = false) {
+    if (!draft.discard()) return;
     setActionError('');
     try {
       await mutate(path, method, body);
-      setTaskModal(null);
-      setAppointmentModal(null);
+      if (!keepOpen) {
+        setTaskModal(null);
+        setAppointmentModal(null);
+      }
     } catch (error) {
-      setActionError(
-        error instanceof Error ? error.message : 'The change could not be saved. Please try again.',
-      );
+      setActionError(error instanceof Error ? error.message : 'Unable to save. Please try again.');
     }
   }
+  if (!data) return null;
+  const member = (id: string | null) =>
+    data.members.find((m) => m.user_id === id)?.profiles.display_name ||
+    (id ? 'Former member' : 'Unassigned');
+  const feedback = (
+    <>
+      {actionError && (
+        <p className="form-error" role="alert">
+          {actionError}
+        </p>
+      )}
+      {pending && <p role="status">Saving your change…</p>}
+    </>
+  );
   return (
     <>
-      {' '}
-      {taskModal && data && (
-        <Modal
-          title={taskModal === 'new' ? 'A little task, a big help' : taskModal.title}
-          onClose={() => setTaskModal(null)}
-        >
-          {actionError && (
-            <p className="form-error" role="alert">
-              {actionError}
-            </p>
-          )}
-          {pending && <p role="status">Saving your change…</p>}
-          {taskModal === 'new' || canEditTask(data.role, userId, taskModal) ? (
-            <>
-              <details
-                className="task-details-disclosure"
-                open={taskModal === 'new' || taskModal.status !== 'completed'}
-              >
-                <summary>Task details</summary>
-                <TaskForm
-                  members={data.members}
-                  userId={userId}
-                  owner={data.role === 'owner'}
-                  task={taskModal === 'new' ? undefined : taskModal}
-                  onCancel={() => setTaskModal(null)}
-                  onSubmit={async (input) => {
-                    await mutate(
-                      taskModal === 'new' ? 'tasks' : `tasks/${taskModal.id}`,
-                      taskModal === 'new' ? 'POST' : 'PATCH',
-                      input,
-                    );
-                    setTaskModal(null);
-                  }}
-                />
-                {taskModal !== 'new' && (
-                  <div className="detail-actions">
-                    {taskModal.status !== 'completed' &&
-                      !taskModal.acknowledged_at &&
-                      taskModal.assigned_to === userId && (
+      {taskModal && (
+        <Modal title={taskModal === 'new' ? 'New task' : taskModal.title} onClose={close}>
+          {feedback}
+          {taskModal !== 'new' && !editing && (
+            <div className="resource-summary">
+              <p className="completion-notes">
+                {taskModal.description || 'No additional details.'}
+              </p>
+              <dl>
+                <dt>Assigned to</dt>
+                <dd>{member(taskModal.assigned_to)}</dd>
+                <dt>Due</dt>
+                <dd>{formatDate(taskModal.due_at, { dateStyle: 'full', timeStyle: 'short' })}</dd>
+                <dt>Status</dt>
+                <dd>{statusLabel(taskModal.status)}</dd>
+                <dt>Priority</dt>
+                <dd>{taskModal.priority[0].toUpperCase() + taskModal.priority.slice(1)}</dd>
+                <dt>Repeat</dt>
+                <dd>
+                  {taskModal.recurrence === 'none'
+                    ? 'Does not repeat'
+                    : taskModal.recurrence[0].toUpperCase() + taskModal.recurrence.slice(1)}
+                </dd>
+              </dl>
+              <div className="resource-actions">
+                {canEditTask(data.role, userId, taskModal) &&
+                  !['completed', 'cancelled'].includes(taskModal.status) && (
+                    <>
+                      <button
+                        className="btn primary"
+                        disabled={pending}
+                        onClick={() =>
+                          void act(`tasks/${taskModal.id}`, 'PATCH', { status: 'completed' }, true)
+                        }
+                      >
+                        Complete task
+                      </button>
+                      {taskModal.assigned_to === userId && !taskModal.acknowledged_at && (
                         <button
                           className="btn secondary"
                           disabled={pending}
                           onClick={() =>
-                            void act(`tasks/${taskModal.id}`, 'PATCH', {
-                              acknowledged: true,
-                            })
+                            void act(`tasks/${taskModal.id}`, 'PATCH', { acknowledged: true }, true)
                           }
                         >
-                          Acknowledge responsibility
+                          Accept responsibility
                         </button>
                       )}
-                    {taskModal.status !== 'completed' && (
                       <button
-                        className="text-btn"
-                        disabled={pending}
+                        className="btn secondary"
+                        disabled={pending || taskModal.status === 'needs_help'}
                         onClick={() =>
-                          void act(`tasks/${taskModal.id}`, 'PATCH', {
-                            status: 'needs_help',
-                            help_requested: true,
-                          })
+                          void act(
+                            `tasks/${taskModal.id}`,
+                            'PATCH',
+                            { status: 'needs_help', help_requested: true },
+                            true,
+                          )
                         }
                       >
-                        Request a hand
+                        {taskModal.status === 'needs_help' ? 'Help requested' : 'Request a hand'}
                       </button>
-                    )}
-                    {data.role === 'owner' && (
-                      <button
-                        className="text-btn danger"
-                        disabled={pending}
-                        onClick={() => {
-                          if (confirm('Delete this task and its completion history?'))
-                            void act(`tasks/${taskModal.id}`, 'DELETE');
-                        }}
-                      >
-                        Delete task
-                      </button>
-                    )}
-                  </div>
+                    </>
+                  )}
+                {!taskModal.assigned_to &&
+                  !['completed', 'cancelled'].includes(taskModal.status) && (
+                    <button
+                      className="btn primary"
+                      disabled={pending}
+                      onClick={() => void act(`tasks/${taskModal.id}/claim`, 'POST', {}, true)}
+                    >
+                      I can take this
+                    </button>
+                  )}
+                {canEditTask(data.role, userId, taskModal) && (
+                  <button
+                    className="btn secondary"
+                    disabled={pending}
+                    onClick={() => {
+                      if (draft.discard()) setEditing(taskModal);
+                    }}
+                  >
+                    Edit task
+                  </button>
                 )}
-              </details>
-            </>
-          ) : (
-            <div className="task-details">
-              <p>{taskModal.description || 'No additional details.'}</p>
-              <dl>
-                <dt>Due</dt>
-                <dd>{formatDate(taskModal.due_at, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
-                <dt>Status</dt>
-                <dd>{taskModal.status.replaceAll('_', ' ')}</dd>
-                <dt>Category</dt>
-                <dd>{taskModal.category}</dd>
-              </dl>
-              {!taskModal.assigned_to && (
-                <button
-                  className="btn primary"
-                  disabled={pending}
-                  onClick={() => void act(`tasks/${taskModal.id}/claim`, 'POST', {})}
-                >
-                  I can take this
-                </button>
-              )}
+              </div>
             </div>
           )}
-          {taskModal !== 'new' && (
+          {(taskModal === 'new' || editing) && (
+            <>
+              {editing && <p className="muted">Editing task details</p>}
+              <TaskForm
+                members={data.members}
+                userId={userId}
+                owner={data.role === 'owner'}
+                task={taskModal === 'new' ? undefined : (editing as Task)}
+                onCancel={close}
+                onSubmit={async (input) => {
+                  if (editing && taskModal !== 'new' && editing.updated_at !== taskModal.updated_at)
+                    throw new Error(
+                      'This task changed while you were editing. Close and reopen it to review the latest details.',
+                    );
+                  await mutate(
+                    taskModal === 'new' ? 'tasks' : `tasks/${taskModal.id}`,
+                    taskModal === 'new' ? 'POST' : 'PATCH',
+                    input,
+                  );
+                  setTaskModal(null);
+                }}
+              />
+              {taskModal !== 'new' && data.role === 'owner' && (
+                <button
+                  className="text-btn danger"
+                  disabled={pending}
+                  onClick={() => {
+                    if (confirm('Delete this task and its completion history?'))
+                      void act(`tasks/${taskModal.id}`, 'DELETE');
+                  }}
+                >
+                  Delete task
+                </button>
+              )}
+            </>
+          )}
+          {taskModal !== 'new' && !editing && (
             <CompletionHistory
               data={data}
               task={taskModal}
@@ -156,24 +201,100 @@ export function ResourceDialogs({
           )}
         </Modal>
       )}
-      {appointmentModal && data && (
+      {appointmentModal && (
         <Modal
-          title={appointmentModal === 'new' ? 'Make a plan for the visit' : appointmentModal.title}
-          onClose={() => setAppointmentModal(null)}
+          title={appointmentModal === 'new' ? 'New appointment' : appointmentModal.title}
+          onClose={close}
         >
-          {actionError && (
-            <p className="form-error" role="alert">
-              {actionError}
-            </p>
+          {feedback}
+          {appointmentModal !== 'new' && !editing && (
+            <div className="resource-summary">
+              <p>
+                {formatDate(appointmentModal.starts_at, { dateStyle: 'full', timeStyle: 'short' })}
+              </p>
+              <p>{appointmentModal.location}</p>
+              <p className="completion-notes">{appointmentModal.description}</p>
+              <dl>
+                <dt>Responsible member</dt>
+                <dd>{member(appointmentModal.responsible_member)}</dd>
+                <dt>Transportation</dt>
+                <dd>
+                  {appointmentModal.transportation_status === 'not_needed'
+                    ? 'No ride needed'
+                    : appointmentModal.transportation_status === 'needed_unassigned'
+                      ? 'Ride needed'
+                      : `${appointmentModal.transportation_status === 'completed' ? 'Completed' : 'Arranged'} · ${member(appointmentModal.transportation_provider)}`}
+                </dd>
+              </dl>
+              <h3>Preparation</h3>
+              <p className="completion-notes">
+                {appointmentModal.preparation_notes || 'No preparation notes.'}
+              </p>
+              <h3>Follow-up</h3>
+              <p className="completion-notes">
+                {appointmentModal.follow_up_notes || 'No follow-up notes.'}
+              </p>
+              <div className="resource-actions">
+                {appointmentModal.responsible_member === userId &&
+                  !appointmentModal.acknowledged_at && (
+                    <button
+                      className="btn secondary"
+                      disabled={pending}
+                      onClick={() =>
+                        void act(
+                          `appointments/${appointmentModal.id}/acknowledge`,
+                          'POST',
+                          {},
+                          true,
+                        )
+                      }
+                    >
+                      Accept responsibility
+                    </button>
+                  )}
+                {appointmentModal.transportation_status === 'needed_unassigned' && (
+                  <button
+                    className="btn primary"
+                    disabled={pending}
+                    onClick={() =>
+                      void act(
+                        `appointments/${appointmentModal.id}/transportation`,
+                        'POST',
+                        {},
+                        true,
+                      )
+                    }
+                  >
+                    I can drive
+                  </button>
+                )}
+                {data.role === 'owner' && (
+                  <button
+                    className="btn secondary"
+                    disabled={pending}
+                    onClick={() => setEditing(appointmentModal)}
+                  >
+                    Edit appointment
+                  </button>
+                )}
+              </div>
+            </div>
           )}
-          {pending && <p role="status">Saving your change…</p>}
-          {data.role === 'owner' ? (
+          {(appointmentModal === 'new' || editing) && data.role === 'owner' && (
             <>
               <AppointmentForm
                 members={data.members}
-                appointment={appointmentModal === 'new' ? undefined : appointmentModal}
-                onCancel={() => setAppointmentModal(null)}
+                appointment={appointmentModal === 'new' ? undefined : (editing as Appointment)}
+                onCancel={close}
                 onSubmit={async (input) => {
+                  if (
+                    editing &&
+                    appointmentModal !== 'new' &&
+                    editing.updated_at !== appointmentModal.updated_at
+                  )
+                    throw new Error(
+                      'This appointment changed while you were editing. Close and reopen it to review the latest details.',
+                    );
                   await mutate(
                     appointmentModal === 'new'
                       ? 'appointments'
@@ -185,60 +306,18 @@ export function ResourceDialogs({
                 }}
               />
               {appointmentModal !== 'new' && (
-                <div className="detail-actions">
-                  <button
-                    className="text-btn danger"
-                    disabled={pending}
-                    onClick={() => {
-                      if (confirm('Delete this appointment?'))
-                        void act(`appointments/${appointmentModal.id}`, 'DELETE');
-                    }}
-                  >
-                    Delete appointment
-                  </button>
-                </div>
+                <button
+                  className="text-btn danger"
+                  disabled={pending}
+                  onClick={() => {
+                    if (confirm('Delete this appointment?'))
+                      void act(`appointments/${appointmentModal.id}`, 'DELETE');
+                  }}
+                >
+                  Delete appointment
+                </button>
               )}
             </>
-          ) : (
-            appointmentModal !== 'new' && (
-              <div className="task-details">
-                <p>
-                  {formatDate(appointmentModal.starts_at, {
-                    dateStyle: 'full',
-                    timeStyle: 'short',
-                  })}
-                </p>
-                <p>{appointmentModal.location}</p>
-                <p>{appointmentModal.description}</p>
-                <h3>Preparation</h3>
-                <p>{appointmentModal.preparation_notes || 'No preparation notes.'}</p>
-                <h3>Follow-up</h3>
-                <p>{appointmentModal.follow_up_notes || 'No follow-up notes.'}</p>
-                {appointmentModal.responsible_member === userId &&
-                  !appointmentModal.acknowledged_at && (
-                    <button
-                      className="btn secondary"
-                      disabled={pending}
-                      onClick={() =>
-                        void act(`appointments/${appointmentModal.id}/acknowledge`, 'POST', {})
-                      }
-                    >
-                      Acknowledge responsibility
-                    </button>
-                  )}
-                {appointmentModal.transportation_status === 'needed_unassigned' && (
-                  <button
-                    className="btn primary"
-                    disabled={pending}
-                    onClick={() =>
-                      void act(`appointments/${appointmentModal.id}/transportation`, 'POST', {})
-                    }
-                  >
-                    I can drive
-                  </button>
-                )}
-              </div>
-            )
           )}
         </Modal>
       )}

@@ -18,7 +18,9 @@ export function AuthForm({
   const destination = authDestination(params.get('next'));
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [confirmationEmail, setConfirmationEmail] = useState(''),
+    [resendAfter, setResendAfter] = useState(0);
   const title =
     mode === 'login'
       ? 'Welcome back to your circle.'
@@ -83,14 +85,73 @@ export function AuthForm({
               That verification link is invalid or expired. Please request a new one.
             </p>
           )}
+          {confirmationEmail && (
+            <section className="confirmation-state">
+              <h2>Check your email</h2>
+              {message && <p role="status">{message}</p>}
+              {error && (
+                <p role="alert" className="form-error">
+                  {error}
+                </p>
+              )}
+              <p>
+                Open the confirmation email sent to {confirmationEmail}. Check Junk if it is
+                missing.
+              </p>
+              <p>You need to verify your email before signing in.</p>
+              <button
+                type="button"
+                className="btn secondary"
+                disabled={busy}
+                onClick={async () => {
+                  if (Date.now() < resendAfter) {
+                    setMessage(
+                      'Please wait one minute after the last email before requesting another.',
+                    );
+                    return;
+                  }
+                  setBusy(true);
+                  setError('');
+                  try {
+                    const result = await api<{ message: string }>('auth/resend', 'POST', {
+                      email: confirmationEmail,
+                    });
+                    setMessage(result.message);
+                    setResendAfter(Date.now() + 60000);
+                  } catch (e) {
+                    setError(e instanceof Error ? e.message : 'Unable to resend.');
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Resend confirmation email
+              </button>
+              <button
+                type="button"
+                className="text-btn"
+                onClick={() => {
+                  setConfirmationEmail('');
+                  setMessage('');
+                }}
+              >
+                Use a different email
+              </button>
+              <Link className="text-btn" href={authLink('login', destination)}>
+                Continue to sign in
+              </Link>
+            </section>
+          )}
           <form
+            hidden={!!confirmationEmail}
             className="form-grid single"
             onSubmit={async (e) => {
               e.preventDefault();
               setError('');
               setMessage('');
               setBusy(true);
-              const f = new FormData(e.currentTarget);
+              const form = e.currentTarget;
+              const f = new FormData(form);
               const action =
                 mode === 'register'
                   ? 'register'
@@ -124,7 +185,14 @@ export function AuthForm({
                   window.location.assign(
                     params.get('next') ? destination : authDestination(result.next),
                   );
-                } else setMessage(result.message || 'Saved.');
+                } else {
+                  setMessage(result.message || 'Saved.');
+                  if (mode === 'register') {
+                    setConfirmationEmail(String(f.get('email')));
+                    form.reset();
+                    setResendAfter(Date.now() + 60000);
+                  }
+                }
               } catch (e) {
                 setError(e instanceof Error ? e.message : 'Please try again.');
               } finally {

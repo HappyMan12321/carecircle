@@ -1,4 +1,5 @@
 'use client';
+import { useDraft } from '@/components/draft-protection';
 import { useEffect, useRef, useState } from 'react';
 import { Paperclip, RotateCcw, Upload } from 'lucide-react';
 import type { CircleData, Completion, Task } from '@/types/domain';
@@ -61,6 +62,7 @@ function CompletionEntry({
   mutate: Mutation;
   demo: boolean;
 }) {
+  const draft = useDraft();
   const [notes, setNotes] = useState(completion.notes || '');
   const [files, setFiles] = useState<TaskFile[]>([]);
   const [busy, setBusy] = useState(false),
@@ -124,10 +126,12 @@ function CompletionEntry({
       )}
       {editable ? (
         <form
+          onChange={draft.changed}
           onSubmit={(e) => {
             e.preventDefault();
             void run(async () => {
               await mutate(`completions/${completion.id}`, 'PATCH', { notes });
+              draft.saved();
             }, 'Notes saved.');
           }}
         >

@@ -1,4 +1,5 @@
 'use client';
+import { useDraft } from '@/components/draft-protection';
 import { useState } from 'react';
 import type { Appointment, Member } from '@/types/domain';
 import { localInput } from '@/components/tasks/task-form';
@@ -13,6 +14,7 @@ export function AppointmentForm({
   onSubmit: (input: unknown) => Promise<void>;
   onCancel: () => void;
 }) {
+  const draft = useDraft();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   const people = (name: string, value: string | null) => (
@@ -32,6 +34,7 @@ export function AppointmentForm({
   return (
     <form
       className="form-grid"
+      onChange={draft.changed}
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -39,6 +42,7 @@ export function AppointmentForm({
         const f = new FormData(e.currentTarget);
         try {
           await onSubmit({
+            ...(a ? { expected_updated_at: a.updated_at } : {}),
             title: f.get('title'),
             description: f.get('description'),
             starts_at: new Date(String(f.get('starts_at'))).toISOString(),

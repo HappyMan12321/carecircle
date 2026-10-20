@@ -4,10 +4,10 @@ export const overdue = (t: Task, now = new Date()) =>
   active(t) && !!t.due_at && new Date(t.due_at).getTime() < now.getTime();
 export function weekBounds(now: Date) {
   const start = new Date(now);
-  start.setUTCHours(0, 0, 0, 0);
-  start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
   const end = new Date(start);
-  end.setUTCDate(end.getUTCDate() + 7);
+  end.setDate(end.getDate() + 7);
   return { start, end };
 }
 export function detectGaps(
@@ -106,11 +106,20 @@ export function fallbackSummary(
   appointments: Appointment[],
   completions: Completion[],
   now = new Date(),
+  timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
 ) {
   completions = completions.filter((c) => !c.undone_at);
   const gaps = detectGaps(tasks, appointments, completions, now);
-  const today = now.toISOString().slice(0, 10);
-  const done = completions.filter((c) => c.completed_at.startsWith(today)).length;
+  const localDay = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  const today = localDay.format(now);
+  const done = completions.filter(
+    (c) => localDay.format(new Date(c.completed_at)) === today,
+  ).length;
   const upcoming = tasks.filter((t) => active(t) && t.due_at && new Date(t.due_at) >= now).length;
   return {
     source: 'deterministic' as const,
