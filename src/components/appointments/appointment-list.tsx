@@ -2,27 +2,46 @@
 import { Car, MapPin, Plus, ArrowUpRight, Check, CalendarDays } from 'lucide-react';
 import type { Appointment, CircleData } from '@/types/domain';
 import { Avatar, Empty, formatDate, type Mutation } from '@/components/ui/primitives';
+import { detectGaps } from '@/features/summaries/rules';
 export function AppointmentList({
   data,
   mutate,
   onEdit,
   onNew,
   compact = false,
+  filter = 'all',
+  onFilter,
+  pending = false,
 }: {
   data: CircleData;
   mutate: Mutation;
   onEdit: (a: Appointment) => void;
   onNew: () => void;
   compact?: boolean;
+  filter?: 'all' | 'rides';
+  onFilter?: (filter: string) => void;
+  pending?: boolean;
 }) {
+  const rides = new Set(
+    detectGaps([], data.appointments)
+      .filter((g) => g.kind === 'transportation')
+      .map((g) => g.resourceId),
+  );
   const appointments = data.appointments
     .filter((a) => !compact || new Date(a.starts_at) >= new Date())
+    .filter((a) => filter !== 'rides' || rides.has(a.id))
     .slice(0, compact ? 2 : undefined);
   return (
-    <section className="panel appointments-panel">
+    <section className="panel appointments-panel" aria-busy={pending}>
       <div className="panel-heading">
         <div>
-          <h2>Upcoming appointments</h2>
+          <h2>
+            {compact
+              ? 'Upcoming appointments'
+              : filter === 'rides'
+                ? 'Rides needed in the next 7 days'
+                : 'Circle appointments'}
+          </h2>
           <p>A plan for getting there, together.</p>
         </div>
         {data.role === 'owner' && (
@@ -32,6 +51,21 @@ export function AppointmentList({
           </button>
         )}
       </div>
+      {!compact && (
+        <div className="filters">
+          <label>
+            Show appointments
+            <select
+              aria-label="Filter appointments"
+              value={filter}
+              onChange={(e) => onFilter?.(e.target.value)}
+            >
+              <option value="all">All appointments</option>
+              <option value="rides">Rides needed (next 7 days)</option>
+            </select>
+          </label>
+        </div>
+      )}
       <div className="appointment-items">
         {appointments.map((a) => {
           const date = new Date(a.starts_at),
@@ -80,6 +114,7 @@ export function AppointmentList({
                 {a.transportation_status === 'needed_unassigned' ? (
                   <button
                     className="ride-needed"
+                    disabled={pending}
                     onClick={() => void mutate(`appointments/${a.id}/transportation`, 'POST', {})}
                   >
                     <Car size={14} /> I can drive
@@ -100,8 +135,12 @@ export function AppointmentList({
         })}
         {!appointments.length && (
           <Empty
-            title="Nothing on the calendar"
-            detail="Add an appointment and make a plan for transportation."
+            title={filter === 'rides' ? 'All rides are covered' : 'Nothing on the calendar'}
+            detail={
+              filter === 'rides'
+                ? 'No upcoming appointments need an unassigned ride in the next 7 days.'
+                : 'Add an appointment and make a plan for transportation.'
+            }
           />
         )}
       </div>

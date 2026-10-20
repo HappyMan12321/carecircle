@@ -5,6 +5,8 @@ import { useSearchParams } from 'next/navigation';
 import { ArrowRight, Shield } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Logo, Safety } from '@/components/ui/primitives';
+import { PasswordInput } from './password-input';
+import { authDestination, authLink, invitationDestination } from '@/lib/auth-destination';
 export function AuthForm({
   mode,
   configured,
@@ -13,6 +15,7 @@ export function AuthForm({
   configured: boolean;
 }) {
   const params = useSearchParams();
+  const destination = authDestination(params.get('next'));
   const [error, setError] = useState(''),
     [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false);
@@ -105,13 +108,21 @@ export function AuthForm({
                       : {
                           email: f.get('email'),
                           password: f.get('password'),
-                          ...(mode === 'register' ? { display_name: f.get('display_name') } : {}),
+                          ...(mode === 'register'
+                            ? {
+                                display_name: f.get('display_name'),
+                                next: invitationDestination(destination) || undefined,
+                              }
+                            : {}),
                         };
-                const result = await api<{ message?: string }>(`auth/${action}`, 'POST', body);
+                const result = await api<{ message?: string; next?: string | null }>(
+                  `auth/${action}`,
+                  'POST',
+                  body,
+                );
                 if (mode === 'login') {
-                  const next = params.get('next');
                   window.location.assign(
-                    next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard',
+                    params.get('next') ? destination : authDestination(result.next),
                   );
                 } else setMessage(result.message || 'Saved.');
               } catch (e) {
@@ -127,7 +138,7 @@ export function AuthForm({
                 <input
                   autoComplete="name"
                   name="display_name"
-                  placeholder="How should we call you?"
+                  placeholder="What should we call you?"
                   required
                   maxLength={80}
                 />
@@ -149,15 +160,18 @@ export function AuthForm({
             {mode !== 'reset' && (
               <label>
                 {mode === 'password' ? 'New password' : 'Password'}
-                <input
+                <PasswordInput
+                  aria-label={mode === 'password' ? 'New password' : 'Password'}
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  type="password"
                   name="password"
                   required
                   minLength={mode === 'login' ? 1 : 10}
                   maxLength={128}
                   placeholder={mode === 'login' ? 'Your password' : 'At least 10 characters'}
                 />
+                {mode !== 'login' && (
+                  <span className="password-hint">Use at least 10 characters.</span>
+                )}
               </label>
             )}
             {mode === 'login' && (
@@ -191,11 +205,12 @@ export function AuthForm({
           <p className="auth-other">
             {mode === 'login' ? (
               <>
-                New to CareCircle? <Link href="/register">Start your circle</Link>
+                New to CareCircle?{' '}
+                <Link href={authLink('register', destination)}>Create an account</Link>
               </>
             ) : (
               <>
-                Already have an account? <Link href="/login">Sign in</Link>
+                Already have an account? <Link href={authLink('login', destination)}>Sign in</Link>
               </>
             )}
           </p>

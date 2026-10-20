@@ -1,18 +1,20 @@
-# Verification — October 18, 2026
+# Verification — October 19, 2026
 
-Verified locally with Node 24 and npm. The production build is running at http://localhost:3000; `/demo` is explicitly fictional and stores changes only in the current browser.
+Verified locally with Node 24 and npm. Browser checks for this UI batch use an isolated development server at http://localhost:3001; the optimized production build is checked separately; `/demo` is explicitly fictional and stores changes only in the current browser.
 
 | Check                                      | Result                                                                          |
 | ------------------------------------------ | ------------------------------------------------------------------------------- |
 | Prettier formatting                        | Passed                                                                          |
 | ESLint                                     | Passed                                                                          |
 | TypeScript                                 | Passed                                                                          |
-| Vitest unit/API/summary tests              | 21 passed                                                                       |
+| Vitest unit/API/summary tests              | 33 passed                                                                       |
 | PostgreSQL migration/RLS integration tests | 20 passed                                                                       |
-| Playwright on the production server        | 4 passed; 1 hosted-only test skipped                                            |
+| Playwright local UI regression suite       | 9 passed; opt-in hosted suite not run                                           |
 | Optimized Next.js production build         | Passed                                                                          |
 | Production dependency audit                | Zero known vulnerabilities                                                      |
 | Development dependency audit               | Five high advisory entries in the lint glob chain; no compatible patch reported |
+
+Eight release-script regression checks also pass. New UI checks verify hidden-by-default password visibility without submission/value loss, URL-backed dashboard filters and reload/back behavior, invitation return links, failed quick actions retaining their dialog/draft, and 390px readability/hit areas.
 
 The browser suite verifies task claiming/completion, transportation acceptance, coordination updates, persistence, task/appointment form saves, mobile navigation and viewport fit, public pages, health, and private-route redirects. Desktop/mobile screenshots are in `docs/screenshots`.
 
@@ -25,8 +27,10 @@ The database suite executes the actual migration in embedded PostgreSQL with ano
 - Live `/`, `/demo`, `/login`, `/register` and `/api/health` return 200. The health response is `status: ok` without secrets. `/api/circles` returns 401, and `/dashboard` redirects unauthenticated visitors to sign-in. HTTPS HSTS and frame-denial headers are present.
 - Supabase migration verification reports version `202610180001`, 11 application tables, 11 RLS-protected tables and 44 authorization policies. Anonymous PostgREST reads of circles, tasks and appointments return no rows.
 - Auth email signups and email verification are enabled. The saved minimum password length is 10, and exact production redirect URLs and Site URL are configured.
-- CI-gated deployment secrets are configured in the GitHub `production` environment. The first automated release completed its build and upload: [main CI](https://github.com/HappyMan12321/carecircle/actions/runs/39199972824), followed by [production deployment](https://github.com/HappyMan12321/carecircle/actions/runs/39200145053), both for commit `44edf11d88857ac351dac172439f67b6e4e80ad3`. The production environment permits only the `main` branch. A pull-request preview also completed successfully. The subsequent runtime check caught invalid public configuration: write-only Vercel values had become `[SENSITIVE]` placeholders in the prebuilt output. Production was restored to the verified previous build. Public settings were recreated as Config values; prebuild validation and staged health/authentication checks now guard promotion. This corrected release workflow must pass before being considered verified.
+- CI-gated deployment secrets are configured in the GitHub `production` environment. The first automated release completed its build and upload: [main CI](https://github.com/HappyMan12321/carecircle/actions/runs/39199972824), followed by [production deployment](https://github.com/HappyMan12321/carecircle/actions/runs/39200145053), both for commit `44edf11d88857ac351dac172439f67b6e4e80ad3`. The production environment permits only the `main` branch. A pull-request preview also completed successfully. The subsequent runtime check caught invalid public configuration: write-only Vercel values had become `[SENSITIVE]` placeholders in the prebuilt output. Production was restored to the verified previous build. Public settings were recreated as Config values; prebuild validation and staged health/authentication checks now guard promotion. The corrected workflow passed end to end in [release run 39321743316](https://github.com/HappyMan12321/carecircle/actions/runs/39321743316) for commit `74ada3c`, after [main CI](https://github.com/HappyMan12321/carecircle/actions/runs/39321427059). Subsequent live checks confirmed health HTTP 200 and unsigned private API HTTP 401. The current UI batch must pass the same gate before promotion.
 
-**Not verified:** authenticated hosted multi-user workflows, recovery email delivery, optional AI provider, or branch-protection configuration. Brevo custom SMTP is configured and persisted, with a verified sender and encrypted dedicated key. Confirmation and recovery templates now use the implemented token-hash callback. Brevo logs report the first real confirmation email delivered on October 19, 2026. The user confirmed receipt and successful dashboard login. Recovery still needs a manual check. No real messages or optional AI provider calls were sent by automated tests.
+**Manual user verification:** the user reported successful confirmation-email receipt and dashboard login, circle creation/membership, task claiming/completion with workload updates, transportation-gap resolution, and password recovery. Brevo SMTP and token-hash templates are saved. These manual reports are separate from automated tests.
+
+**Not verified:** the opt-in automated hosted two-user suite, optional AI provider, or branch-protection configuration. A separate disposable test project is still required for the hosted suite. Cross-browser invitation continuation is covered by mocked Auth callback/service tests; no new real signup emails were sent by automated tests. The full UI/UX backlog remains open beyond this first batch.
 
 The source archive excludes dependencies, build output, environment secrets, and generated browser reports. The repository remains private. Use a disposable Supabase project and fictional accounts for the opt-in hosted two-user test.

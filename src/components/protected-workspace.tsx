@@ -4,9 +4,11 @@ import { CareWorkspace } from './care-workspace';
 export async function ProtectedWorkspace({
   view = 'overview',
   circleId,
+  filter,
 }: {
   view?: string;
   circleId?: string;
+  filter?: string;
 }) {
   let session;
   try {
@@ -22,6 +24,7 @@ export async function ProtectedWorkspace({
   return (
     <CareWorkspace
       initialView={view}
+      initialFilter={filter}
       circleId={circleId}
       userId={session.user.id}
       displayName={profile?.display_name || 'Circle member'}

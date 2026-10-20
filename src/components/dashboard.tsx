@@ -26,6 +26,7 @@ export function Dashboard({
   onNewAppointment,
   onNavigate,
   demo,
+  pending = false,
 }: {
   data: CircleData;
   userId: string;
@@ -34,8 +35,9 @@ export function Dashboard({
   onAppointment: (a: Appointment) => void;
   onNewTask: () => void;
   onNewAppointment: () => void;
-  onNavigate: (view: string) => void;
+  onNavigate: (view: string, filter?: string) => void;
   demo: boolean;
+  pending?: boolean;
 }) {
   const gaps = detectGaps(data.tasks, data.appointments, data.completions);
   const [showAll, setShowAll] = useState(false);
@@ -118,7 +120,7 @@ export function Dashboard({
           </span>
           <ArrowUpRight size={16} />
         </button>
-        <button onClick={() => onNavigate('tasks')}>
+        <button onClick={() => onNavigate('tasks', 'today')}>
           <span className="stat-icon lavender">
             <Check size={21} />
           </span>
@@ -128,7 +130,7 @@ export function Dashboard({
           </span>
           <ArrowUpRight size={16} />
         </button>
-        <button onClick={() => onNavigate('tasks')}>
+        <button onClick={() => onNavigate('tasks', 'unassigned')}>
           <span className="stat-icon sage">
             <Hand size={21} />
           </span>
@@ -138,7 +140,7 @@ export function Dashboard({
           </span>
           <ArrowUpRight size={16} />
         </button>
-        <button onClick={() => onNavigate('appointments')}>
+        <button onClick={() => onNavigate('appointments', 'rides')}>
           <span className="stat-icon cream">
             <Car size={21} />
           </span>
@@ -204,6 +206,7 @@ export function Dashboard({
                     : g.detail}
                 </p>
                 <button
+                  disabled={pending}
                   onClick={() =>
                     transport
                       ? void mutate(`appointments/${g.resourceId}/transportation`, 'POST', {})
@@ -244,6 +247,7 @@ export function Dashboard({
             onEdit={onTask}
             onNew={onNewTask}
             compact
+            pending={pending}
           />
           <div className="lower-grid">
             <section className="panel completed-panel">
@@ -328,6 +332,7 @@ export function Dashboard({
             onEdit={onAppointment}
             onNew={onNewAppointment}
             compact
+            pending={pending}
           />
           <Workload data={data} />
         </aside>

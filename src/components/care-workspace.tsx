@@ -16,27 +16,29 @@ import { WorkspaceSidebar } from './workspace-sidebar';
 import { WorkspaceTopbar } from './workspace-topbar';
 import { ResourceDialogs } from './resource-dialogs';
 import { SettingsPanel } from './settings-panel';
+import { taskFilter } from '@/features/circles/filters';
 export function CareWorkspace({
   initialView = 'overview',
+  initialFilter,
   circleId,
   userId = DEMO_USER,
   displayName = 'Maria Chen',
   demo = false,
 }: {
   initialView?: string;
+  initialFilter?: string;
   circleId?: string;
   userId?: string;
   displayName?: string;
   demo?: boolean;
 }) {
   const router = useRouter();
-  const [demoView, setDemoView] = useState(initialView),
-    [mobile, setMobile] = useState(false),
+  const [mobile, setMobile] = useState(false),
     [taskModal, setTaskModal] = useState<Task | 'new' | null>(null),
     [appointmentModal, setAppointmentModal] = useState<Appointment | 'new' | null>(null);
   const state = useCircle(demo, circleId),
-    { data, circles, loading, error, feedback, mutate } = state;
-  const view = demo ? demoView : initialView;
+    { data, circles, loading, error, feedback, mutate, pending } = state;
+  const view = initialView;
   const safeMutate = async (path: string, method: string, body?: unknown) => {
     try {
       await mutate(path, method, body);
@@ -44,14 +46,15 @@ export function CareWorkspace({
       /* Errors are displayed in the workspace. */
     }
   };
-  function navigate(next: string) {
+  function navigate(next: string, filter?: string) {
     setMobile(false);
-    if (demo) setDemoView(next);
+    if (demo)
+      router.push(`/demo?view=${next}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`);
     else
       router.push(
         next === 'settings'
           ? '/settings'
-          : `/circles/${data?.circle.id}${next === 'overview' ? '' : `/${next}`}`,
+          : `/circles/${data?.circle.id}${next === 'overview' ? '' : `/${next}`}${filter ? `?filter=${encodeURIComponent(filter)}` : ''}`,
       );
   }
   const person =
@@ -200,6 +203,7 @@ export function CareWorkspace({
                   onNewAppointment={() => setAppointmentModal('new')}
                   onNavigate={navigate}
                   demo={demo}
+                  pending={pending}
                 />
               )}
               {view === 'tasks' && (
@@ -210,21 +214,10 @@ export function CareWorkspace({
                     mutate={safeMutate}
                     onEdit={setTaskModal}
                     onNew={() => setTaskModal('new')}
+                    filter={taskFilter(initialFilter)}
+                    onFilter={(filter) => navigate('tasks', filter)}
+                    pending={pending}
                   />
-                  <section className="panel today-panel">
-                    <h2>Today</h2>
-                    <p>
-                      {
-                        data.tasks.filter(
-                          (t) =>
-                            t.due_at &&
-                            new Date(t.due_at).toDateString() === new Date().toDateString(),
-                        ).length
-                      }{' '}
-                      tasks have a due date today. Use “Assigned to me” to find your
-                      responsibilities.
-                    </p>
-                  </section>
                 </>
               )}
               {view === 'appointments' && (
@@ -233,6 +226,9 @@ export function CareWorkspace({
                   mutate={safeMutate}
                   onEdit={setAppointmentModal}
                   onNew={() => setAppointmentModal('new')}
+                  filter={initialFilter === 'rides' ? 'rides' : 'all'}
+                  onFilter={(filter) => navigate('appointments', filter)}
+                  pending={pending}
                 />
               )}
               {view === 'members' && (
@@ -258,18 +254,25 @@ export function CareWorkspace({
           )}
         </main>
       </div>
-      <button
-        className="floating-add"
-        aria-label="Create a task"
-        onClick={() => setTaskModal('new')}
-      >
-        <Plus size={24} />
-      </button>
+      {data &&
+        ['overview', 'tasks', 'appointments'].includes(view) &&
+        (view !== 'appointments' || data.role === 'owner') && (
+          <button
+            className="floating-add"
+            aria-label={view === 'appointments' ? 'Create an appointment' : 'Create a task'}
+            onClick={() =>
+              view === 'appointments' ? setAppointmentModal('new') : setTaskModal('new')
+            }
+          >
+            <Plus size={24} />
+          </button>
+        )}
       <ResourceDialogs
+        key={`${typeof taskModal === 'object' ? taskModal?.id : taskModal}-${typeof appointmentModal === 'object' ? appointmentModal?.id : appointmentModal}`}
         data={data}
         userId={userId}
         mutate={mutate}
-        safeMutate={safeMutate}
+        pending={pending}
         taskModal={taskModal}
         setTaskModal={setTaskModal}
         appointmentModal={appointmentModal}

@@ -152,6 +152,14 @@ export async function service(method: string, path: string[], body: unknown) {
         p_accept: accept,
       });
       databaseError(error);
+      if (user.user_metadata?.pending_invitation === `/invitations/${token}`) {
+        // Membership is already committed; clearing this navigation hint is best effort.
+        try {
+          await db.auth.updateUser({ data: { pending_invitation: null } });
+        } catch {
+          // A later sign-in can still safely revisit the now-used invitation.
+        }
+      }
       return { circle_id: data, accepted: accept };
     }
   }

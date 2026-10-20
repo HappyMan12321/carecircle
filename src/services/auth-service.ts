@@ -3,6 +3,7 @@ import { database } from '@/lib/database/server';
 import { AppError } from '@/lib/errors';
 import { authSchema } from '@/lib/validation/schemas';
 import { z } from 'zod';
+import { invitationDestination } from '@/lib/auth-destination';
 export async function authService(action: string, body: unknown, base: string) {
   const db = await database();
   if (action === 'register') {
@@ -11,7 +12,10 @@ export async function authService(action: string, body: unknown, base: string) {
       email: input.email,
       password: input.password,
       options: {
-        data: { display_name: input.display_name || 'Circle member' },
+        data: {
+          display_name: input.display_name || 'Circle member',
+          ...(input.next ? { pending_invitation: input.next } : {}),
+        },
         emailRedirectTo: `${base}/auth/callback`,
       },
     });
@@ -28,14 +32,27 @@ export async function authService(action: string, body: unknown, base: string) {
       .object({ email: z.email(), password: z.string().min(1).max(128) })
       .strict()
       .parse(body);
-    const { error } = await db.auth.signInWithPassword(input);
+    const { data, error } = await db.auth.signInWithPassword(input);
     if (error)
       throw new AppError(
         'AUTH_ERROR',
         'Sign in failed. Check your credentials and email verification.',
         401,
       );
-    return { signed_in: true };
+    let next: string | null = null;
+    const pending = invitationDestination(data.user?.user_metadata.pending_invitation);
+    if (pending) {
+      try {
+        const { data: invitation, error: invitationError } = await db.rpc('inspect_invitation', {
+          p_token: pending.split('/')[2],
+        });
+        if (!invitationError && invitation?.valid) next = pending;
+        else if (!invitationError) await db.auth.updateUser({ data: { pending_invitation: null } });
+      } catch {
+        // Sign-in succeeded; an unavailable invitation must not prevent opening the dashboard.
+      }
+    }
+    return { signed_in: true, next };
   }
   if (action === 'logout') {
     const { error } = await db.auth.signOut();

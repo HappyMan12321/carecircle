@@ -75,3 +75,113 @@ test('public routes and health work; private routes redirect', async ({ page, re
   const denied = await request.get('/api/circles');
   expect([401, 503]).toContain(denied.status());
 });
+
+test('passwords are hidden by default and can be revealed without submission or value loss', async ({
+  page,
+}) => {
+  let submissions = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().includes('/api/auth/')) submissions++;
+  });
+  for (const route of ['/login', '/register', '/reset-password']) {
+    await page.goto(route);
+    const password = page.getByLabel(route === '/reset-password' ? 'New password' : 'Password', {
+      exact: true,
+    });
+    await expect(password).toHaveAttribute('type', 'password');
+    await password.fill('Fictional visibility example');
+    await page.getByRole('button', { name: 'Show password', exact: true }).click();
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(password).toHaveValue('Fictional visibility example');
+    await page.getByRole('button', { name: 'Hide password', exact: true }).click();
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveValue('Fictional visibility example');
+  }
+  expect(submissions).toBe(0);
+});
+
+test('dashboard cards apply filters that survive reload and browser back', async ({ page }) => {
+  await page.goto('/demo');
+  await page.getByRole('button', { name: /Ready to claim/ }).click();
+  await expect(page).toHaveURL(/view=tasks&filter=unassigned/);
+  await expect(page.getByLabel('Filter tasks')).toHaveValue('unassigned');
+  await expect(
+    page.getByRole('button', { name: 'Help with the garden', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Evening check-in with Mom', exact: true }),
+  ).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByLabel('Filter tasks')).toHaveValue('unassigned');
+  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  await page.getByRole('button', { name: /Due today/ }).click();
+  await expect(page.getByLabel('Filter tasks')).toHaveValue('today');
+  await expect(
+    page.getByRole('button', { name: 'Sunday lunch together', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Help with the garden', exact: true })).toHaveCount(
+    0,
+  );
+  await page.goBack();
+  await page.getByRole('button', { name: /Rides needed/ }).click();
+  await expect(page.getByLabel('Filter appointments')).toHaveValue('rides');
+  await expect(page.getByRole('button', { name: 'Routine check-up', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Community center visit', exact: true }),
+  ).toHaveCount(0);
+});
+
+test('invitation signup and sign-in links retain the invitation without sending real email', async ({
+  page,
+}) => {
+  const destination = `/invitations/${'a'.repeat(64)}`;
+  await page.goto(destination);
+  await page.getByRole('link', { name: 'Create an account', exact: true }).click();
+  await expect(page).toHaveURL(/\/register\?next=/);
+  expect(new URL(page.url()).searchParams.get('next')).toBe(destination);
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/login\?next=/);
+  expect(new URL(page.url()).searchParams.get('next')).toBe(destination);
+});
+
+test('failed quick actions retain the dialog and draft and never report a successful save', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'carecircle-demo-v1')
+        throw new Error('Browser storage is unavailable. Please retry.');
+      return original.call(this, key, value);
+    };
+  });
+  await page.goto('/demo?view=tasks');
+  await page.getByRole('button', { name: 'Sunday lunch together', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Sunday lunch together', exact: true });
+  await dialog.getByLabel('Task title', { exact: true }).fill('Keep this unsaved draft');
+  await dialog.getByRole('button', { name: 'Request a hand', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('alert')).toContainText('Browser storage is unavailable');
+  await expect(dialog.getByLabel('Task title', { exact: true })).toHaveValue(
+    'Keep this unsaved draft',
+  );
+  await expect(dialog.getByRole('button', { name: 'Request a hand', exact: true })).toBeEnabled();
+  await expect(page.getByText('Saved. Your circle is up to date.', { exact: true })).toHaveCount(0);
+});
+
+test('narrow responsibility layouts and password controls remain readable and fit', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/demo?view=tasks&filter=unassigned');
+  const complete = page.getByRole('button', { name: 'Complete Help with the garden', exact: true });
+  const box = await complete.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'test-results/ui/tasks-mobile.png', fullPage: true });
+  await page.goto('/register');
+  await expect(page.getByLabel('Password', { exact: true })).toHaveCSS('font-size', '16px');
+  await expect(page.getByRole('button', { name: 'Show password', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
