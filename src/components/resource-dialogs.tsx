@@ -76,52 +76,52 @@ export function ResourceDialogs({
                     setTaskModal(null);
                   }}
                 />
-              </details>
-              {taskModal !== 'new' && (
-                <div className="detail-actions">
-                  {taskModal.status !== 'completed' &&
-                    !taskModal.acknowledged_at &&
-                    taskModal.assigned_to === userId && (
+                {taskModal !== 'new' && (
+                  <div className="detail-actions">
+                    {taskModal.status !== 'completed' &&
+                      !taskModal.acknowledged_at &&
+                      taskModal.assigned_to === userId && (
+                        <button
+                          className="btn secondary"
+                          disabled={pending}
+                          onClick={() =>
+                            void act(`tasks/${taskModal.id}`, 'PATCH', {
+                              acknowledged: true,
+                            })
+                          }
+                        >
+                          Acknowledge responsibility
+                        </button>
+                      )}
+                    {taskModal.status !== 'completed' && (
                       <button
-                        className="btn secondary"
+                        className="text-btn"
                         disabled={pending}
                         onClick={() =>
                           void act(`tasks/${taskModal.id}`, 'PATCH', {
-                            acknowledged: true,
+                            status: 'needs_help',
+                            help_requested: true,
                           })
                         }
                       >
-                        Acknowledge responsibility
+                        Request a hand
                       </button>
                     )}
-                  {taskModal.status !== 'completed' && (
-                    <button
-                      className="text-btn"
-                      disabled={pending}
-                      onClick={() =>
-                        void act(`tasks/${taskModal.id}`, 'PATCH', {
-                          status: 'needs_help',
-                          help_requested: true,
-                        })
-                      }
-                    >
-                      Request a hand
-                    </button>
-                  )}
-                  {data.role === 'owner' && (
-                    <button
-                      className="text-btn danger"
-                      disabled={pending}
-                      onClick={() => {
-                        if (confirm('Delete this task and its completion history?'))
-                          void act(`tasks/${taskModal.id}`, 'DELETE');
-                      }}
-                    >
-                      Delete task
-                    </button>
-                  )}
-                </div>
-              )}
+                    {data.role === 'owner' && (
+                      <button
+                        className="text-btn danger"
+                        disabled={pending}
+                        onClick={() => {
+                          if (confirm('Delete this task and its completion history?'))
+                            void act(`tasks/${taskModal.id}`, 'DELETE');
+                        }}
+                      >
+                        Delete task
+                      </button>
+                    )}
+                  </div>
+                )}
+              </details>
             </>
           ) : (
             <div className="task-details">

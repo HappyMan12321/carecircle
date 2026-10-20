@@ -3692,3 +3692,8 @@ body {
 .task-details-disclosure[open] > summary {
   margin-bottom: 12px;
 }
+
+.task-details-disclosure:not([open]) ~ .completion-history {
+  margin-top: 12px;
+  padding-top: 16px;
+}
