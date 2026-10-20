@@ -3472,6 +3472,11 @@ body {
     padding-right: 64px;
     gap: 8px;
   }
+  .workspace-footer > a,
+  .workspace-footer > span {
+    max-width: none;
+    text-align: left;
+  }
   .topbar {
     padding-inline: 16px;
   }
