@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Paperclip, RotateCcw } from 'lucide-react';
+import { Paperclip, RotateCcw, Upload } from 'lucide-react';
 import type { CircleData, Completion, Task } from '@/types/domain';
 import { formatDate, type Mutation } from '@/components/ui/primitives';
 import { api } from '@/lib/api';
@@ -165,62 +165,69 @@ function CompletionEntry({
       </ul>
       {editable && (
         <div className="attachment-control">
-          <label>
-            Attach a file
-            <input
-              ref={input}
-              type="file"
-              accept={TASK_FILE_ACCEPT}
-              disabled={busy || !completion.id}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const problem = validateTaskFile(file);
-                if (problem) {
-                  setError(problem);
-                  e.target.value = '';
-                  return;
-                }
-                void run(async () => {
-                  if (demo) {
-                    if (file.size > 512 * 1024)
-                      throw new Error(
-                        'Demo files must be smaller than 512 KB. Your private circle supports 4 MB.',
-                      );
-                    const encoded = await new Promise<string>((resolve, reject) => {
-                      const reader = new FileReader();
-                      reader.onload = () => resolve(String(reader.result));
-                      reader.onerror = () => reject(new Error('Unable to read file.'));
-                      reader.readAsDataURL(file);
-                    });
-                    const updated = [
-                      ...files,
-                      {
-                        name: crypto.randomUUID(),
-                        label: file.name,
-                        size: file.size,
-                        data: encoded,
-                      },
-                    ];
-                    localStorage.setItem(
-                      `carecircle-files-${completion.id}`,
-                      JSON.stringify(updated),
+          <button
+            type="button"
+            className="btn secondary"
+            disabled={busy || !completion.id}
+            onClick={() => input.current?.click()}
+          >
+            <Upload size={18} aria-hidden="true" /> Upload file
+          </button>
+          <input
+            ref={input}
+            type="file"
+            aria-label="Attach a file"
+            hidden
+            accept={TASK_FILE_ACCEPT}
+            disabled={busy || !completion.id}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const problem = validateTaskFile(file);
+              if (problem) {
+                setError(problem);
+                e.target.value = '';
+                return;
+              }
+              void run(async () => {
+                if (demo) {
+                  if (file.size > 512 * 1024)
+                    throw new Error(
+                      'Demo files must be smaller than 512 KB. Your private circle supports 4 MB.',
                     );
-                    setFiles(updated);
-                  } else {
-                    const body = new FormData();
-                    body.append('file', file);
-                    const response = await fetch(`/api/${base}`, { method: 'POST', body });
-                    const result = await response.json();
-                    if (!response.ok || result.error)
-                      throw new Error(result.error?.message || 'Unable to upload.');
-                    setFiles(await api<TaskFile[]>(base));
-                  }
-                  if (input.current) input.current.value = '';
-                }, 'File attached.');
-              }}
-            />
-          </label>
+                  const encoded = await new Promise<string>((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result));
+                    reader.onerror = () => reject(new Error('Unable to read file.'));
+                    reader.readAsDataURL(file);
+                  });
+                  const updated = [
+                    ...files,
+                    {
+                      name: crypto.randomUUID(),
+                      label: file.name,
+                      size: file.size,
+                      data: encoded,
+                    },
+                  ];
+                  localStorage.setItem(
+                    `carecircle-files-${completion.id}`,
+                    JSON.stringify(updated),
+                  );
+                  setFiles(updated);
+                } else {
+                  const body = new FormData();
+                  body.append('file', file);
+                  const response = await fetch(`/api/${base}`, { method: 'POST', body });
+                  const result = await response.json();
+                  if (!response.ok || result.error)
+                    throw new Error(result.error?.message || 'Unable to upload.');
+                  setFiles(await api<TaskFile[]>(base));
+                }
+                if (input.current) input.current.value = '';
+              }, 'File attached.');
+            }}
+          />
           <small>PDF, JPG, PNG, WebP or text · up to 4 MB each. Visible to your circle only.</small>
         </div>
       )}

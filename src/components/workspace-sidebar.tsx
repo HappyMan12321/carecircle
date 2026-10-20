@@ -11,7 +11,6 @@ import {
   Activity,
   Settings,
   ChevronDown,
-  ArrowUpRight,
   X,
   LogOut,
   Heart,
@@ -113,20 +112,6 @@ export function WorkspaceSidebar({
         ))}
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-note">
-          <span className="little-flower" aria-hidden="true">
-            ✳
-          </span>
-          <h3>Better, together.</h3>
-          <p>
-            Invite your family.
-            <br />
-            Make room for a little help.
-          </p>
-          <button onClick={() => navigate('members')}>
-            Grow your circle <ArrowUpRight size={14} />
-          </button>
-        </div>
         <button
           className={`nav-item ${view === 'settings' ? 'active' : ''}`}
           onClick={() => navigate('settings')}

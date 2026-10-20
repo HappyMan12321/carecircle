@@ -201,7 +201,11 @@ test('completion notes, private demo attachments, undo and member profiles work 
     .fill('Fictional update: called and checked in.');
   await dialog.getByRole('button', { name: 'Save notes', exact: true }).click();
   await expect(dialog.getByText('Notes saved.', { exact: true })).toBeVisible();
-  await dialog.getByLabel('Attach a file', { exact: true }).setInputFiles({
+  const fileChooser = page.waitForEvent('filechooser');
+  await dialog.getByRole('button', { name: 'Upload file', exact: true }).click();
+  await (
+    await fileChooser
+  ).setFiles({
     name: 'example-receipt.txt',
     mimeType: 'text/plain',
     buffer: Buffer.from('Fictional test receipt'),
