@@ -24,7 +24,7 @@ export async function proxy(request: NextRequest) {
   } = await db.auth.getUser();
   if (!user && protectedPath) {
     const target = new URL('/login', request.url);
-    target.searchParams.set('next', request.nextUrl.pathname);
+    target.searchParams.set('next', request.nextUrl.pathname + request.nextUrl.search);
     const redirect = NextResponse.redirect(target);
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;

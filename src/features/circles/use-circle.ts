@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import type { Circle, CircleData, Task, Appointment } from '@/types/domain';
 import { demoData, DEMO_USER } from './demo';
@@ -14,7 +14,9 @@ export function useCircle(demo: boolean, circleId?: string) {
     [circles, setCircles] = useState<Circle[]>([]),
     [error, setError] = useState(''),
     [feedback, setFeedback] = useState(''),
+    [pending, setPending] = useState(false),
     [loading, setLoading] = useState(true);
+  const mutationInFlight = useRef(false);
   const load = useCallback(async () => {
     try {
       setError('');
@@ -35,8 +37,10 @@ export function useCircle(demo: boolean, circleId?: string) {
         if (cid) setData(await api<CircleData>(`circles/${cid}`));
         else setData(null);
       }
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to load your circle.');
+      return false;
     } finally {
       setLoading(false);
     }
@@ -46,9 +50,13 @@ export function useCircle(demo: boolean, circleId?: string) {
     return () => clearTimeout(timer);
   }, [load]);
   const mutate = async (path: string, method: string, body?: unknown) => {
-    if (!data) return;
+    if (!data) throw new Error('Open a care circle before making changes.');
+    if (mutationInFlight.current) throw new Error('Please wait for the current change to finish.');
+    mutationInFlight.current = true;
+    setPending(true);
     try {
       setError('');
+      setFeedback('');
       if (demo) {
         const d = structuredClone(data),
           stamp = new Date().toISOString(),
@@ -181,14 +189,20 @@ export function useCircle(demo: boolean, circleId?: string) {
         setData(d);
       } else {
         await api(`circles/${data.circle.id}/${path}`, method, body);
-        await load();
+        if (!(await load())) {
+          setFeedback('Your change was saved. Refresh to see the latest data.');
+          return;
+        }
       }
       setFeedback('Saved. Your circle is up to date.');
     } catch (e) {
       const message = e instanceof Error ? e.message : 'The change could not be saved.';
       setError(message);
       throw e;
+    } finally {
+      mutationInFlight.current = false;
+      setPending(false);
     }
   };
-  return { data, circles, error, feedback, setFeedback, setError, loading, load, mutate };
+  return { data, circles, error, feedback, setFeedback, setError, loading, load, mutate, pending };
 }

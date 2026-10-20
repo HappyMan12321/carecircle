@@ -4,7 +4,7 @@ A little coordination. A lot of care.
 
 CareCircle is a private family workspace for everyday responsibilities: shared tasks, appointments, transportation, coordination updates, and a neutral view of the week. It helps families notice gaps that disappear in group chats and calendars.
 
-**Live app:** [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app) · [Fictional demo](https://carecircle-plum.vercel.app/demo) · [Private GitHub repository](https://github.com/HappyMan12321/carecircle). The production build and public/private-route smoke checks pass. Supabase is connected with all 11 application tables protected by RLS. Email verification is enabled, and Brevo SMTP plus confirmation/recovery templates are configured. The first real user received the confirmation email and successfully signed in to the dashboard. Password recovery remains to be checked. The hosted two-user test requires a separate disposable Supabase project.
+**Live app:** [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app) · [Fictional demo](https://carecircle-plum.vercel.app/demo) · [Private GitHub repository](https://github.com/HappyMan12321/carecircle). The production build and public/private-route smoke checks pass. Supabase is connected with all 11 application tables protected by RLS. Email verification is enabled, and Brevo SMTP plus confirmation/recovery templates are configured. The user confirmed email verification, sign-in, password recovery, membership, shared tasks, transportation gaps, and workload updates. The hosted two-user test requires a separate disposable Supabase project.
 
 [![CI](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml/badge.svg)](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml)
 
@@ -37,12 +37,20 @@ Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses brow
 - [x] GitHub Actions, deployment configuration, migration and security documentation
 - [x] Hosted Supabase schema, RLS, public connection settings and exact production Auth URLs
 - [x] Custom SMTP sender and token-hash confirmation/recovery templates
-- [ ] Password-recovery delivery and hosted multi-user verification
+- [x] User-reported password recovery and manual family workflow verification
 - [x] Private GitHub repository and authenticated Git remote
 - [ ] Branch protection (account-level configuration)
 - [x] Vercel project connection and production deployment
 - [x] CI-gated production deployment configured, with PR previews and staged runtime checks
-- [ ] Corrected staged production-release workflow verification
+- [x] Corrected staged production-release workflow verified end to end
+
+## UI/UX foundations
+
+Password fields start hidden and have an accessible Show/Hide control. Dashboard cards open URL-backed Today, Unassigned, or Rides needed filters, including after reload/back navigation. Task text and controls are larger, narrow screens use readable responsibility cards, and quick-action errors remain inside their dialog with the draft intact.
+
+Invitations retain their return destination through registration, sign-in, and email confirmation. A strictly validated invitation navigation hint is carried in the user's Auth metadata so confirmation can open in another browser; it is cleared after acceptance or decline. The hint never authorizes membership: the existing verified-email, expiry, one-use and circle authorization checks still apply. Recovery links always continue to password reset.
+
+For isolated local browser checks, `PLAYWRIGHT_PORT=3001 npm run test:e2e -- e2e/demo.spec.ts` uses a separate port. Set `PLAYWRIGHT_CHANNEL=chrome` to use an already-installed official Chrome browser; CI uses Playwright's bundled Chromium.
 
 ## Stack and architecture
 

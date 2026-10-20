@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Users } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Logo, Safety } from '@/components/ui/primitives';
+import { authLink } from '@/lib/auth-destination';
 export function Invitation({ token }: { token: string }) {
   const [valid, setValid] = useState<boolean | null>(null),
     [error, setError] = useState(''),
@@ -80,13 +81,10 @@ export function Invitation({ token }: { token: string }) {
                 : ''}
             </p>
             <div className="hero-actions">
-              <Link
-                className="btn primary"
-                href={`/login?next=${encodeURIComponent(`/invitations/${token}`)}`}
-              >
+              <Link className="btn primary" href={authLink('login', `/invitations/${token}`)}>
                 Sign in
               </Link>
-              <Link className="btn secondary" href="/register">
+              <Link className="btn secondary" href={authLink('register', `/invitations/${token}`)}>
                 Create an account
               </Link>
             </div>

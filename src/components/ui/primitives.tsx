@@ -1,6 +1,6 @@
 'use client';
 import { CircleHelp, HeartHandshake, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useId } from 'react';
 export function Logo({ small = false }: { small?: boolean }) {
   return (
     <span className={`brand ${small ? 'small' : ''}`}>
@@ -49,22 +49,25 @@ export function Modal({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const node = ref.current;
     node?.showModal();
+    node?.querySelector<HTMLElement>('input:not([type="hidden"]), select, textarea')?.focus();
     return () => node?.close();
   }, []);
   return (
     <dialog
       ref={ref}
       className="modal"
+      aria-labelledby={titleId}
       onCancel={onClose}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <header>
-        <h2>{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <button className="icon-btn" onClick={onClose} aria-label="Close dialog">
           <X size={20} />
         </button>

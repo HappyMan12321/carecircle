@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import type { Task, Appointment, CircleData } from '@/types/domain';
 import { Modal, formatDate, type Mutation } from '@/components/ui/primitives';
 import { TaskForm } from '@/components/tasks/task-form';
@@ -8,7 +9,7 @@ export function ResourceDialogs({
   data,
   userId,
   mutate,
-  safeMutate,
+  pending,
   taskModal,
   setTaskModal,
   appointmentModal,
@@ -17,12 +18,25 @@ export function ResourceDialogs({
   data: CircleData | null;
   userId: string;
   mutate: Mutation;
-  safeMutate: Mutation;
+  pending: boolean;
   taskModal: Task | 'new' | null;
   setTaskModal: (v: Task | 'new' | null) => void;
   appointmentModal: Appointment | 'new' | null;
   setAppointmentModal: (v: Appointment | 'new' | null) => void;
 }) {
+  const [actionError, setActionError] = useState('');
+  async function act(path: string, method: string, body?: unknown) {
+    setActionError('');
+    try {
+      await mutate(path, method, body);
+      setTaskModal(null);
+      setAppointmentModal(null);
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : 'The change could not be saved. Please try again.',
+      );
+    }
+  }
   return (
     <>
       {' '}
@@ -31,6 +45,12 @@ export function ResourceDialogs({
           title={taskModal === 'new' ? 'A little task, a big help' : taskModal.title}
           onClose={() => setTaskModal(null)}
         >
+          {actionError && (
+            <p className="form-error" role="alert">
+              {actionError}
+            </p>
+          )}
+          {pending && <p role="status">Saving your change…</p>}
           {taskModal === 'new' || canEditTask(data.role, userId, taskModal) ? (
             <>
               <TaskForm
@@ -53,10 +73,11 @@ export function ResourceDialogs({
                   {!taskModal.acknowledged_at && taskModal.assigned_to === userId && (
                     <button
                       className="btn secondary"
+                      disabled={pending}
                       onClick={() =>
-                        void safeMutate(`tasks/${taskModal.id}`, 'PATCH', {
+                        void act(`tasks/${taskModal.id}`, 'PATCH', {
                           acknowledged: true,
-                        }).then(() => setTaskModal(null))
+                        })
                       }
                     >
                       Acknowledge responsibility
@@ -64,11 +85,12 @@ export function ResourceDialogs({
                   )}
                   <button
                     className="text-btn"
+                    disabled={pending}
                     onClick={() =>
-                      void safeMutate(`tasks/${taskModal.id}`, 'PATCH', {
+                      void act(`tasks/${taskModal.id}`, 'PATCH', {
                         status: 'needs_help',
                         help_requested: true,
-                      }).then(() => setTaskModal(null))
+                      })
                     }
                   >
                     Request a hand
@@ -76,11 +98,10 @@ export function ResourceDialogs({
                   {data.role === 'owner' && (
                     <button
                       className="text-btn danger"
+                      disabled={pending}
                       onClick={() => {
                         if (confirm('Delete this task and its completion history?'))
-                          void safeMutate(`tasks/${taskModal.id}`, 'DELETE').then(() =>
-                            setTaskModal(null),
-                          );
+                          void act(`tasks/${taskModal.id}`, 'DELETE');
                       }}
                     >
                       Delete task
@@ -103,11 +124,8 @@ export function ResourceDialogs({
               {!taskModal.assigned_to && (
                 <button
                   className="btn primary"
-                  onClick={() =>
-                    void safeMutate(`tasks/${taskModal.id}/claim`, 'POST', {}).then(() =>
-                      setTaskModal(null),
-                    )
-                  }
+                  disabled={pending}
+                  onClick={() => void act(`tasks/${taskModal.id}/claim`, 'POST', {})}
                 >
                   I can take this
                 </button>
@@ -121,6 +139,12 @@ export function ResourceDialogs({
           title={appointmentModal === 'new' ? 'Make a plan for the visit' : appointmentModal.title}
           onClose={() => setAppointmentModal(null)}
         >
+          {actionError && (
+            <p className="form-error" role="alert">
+              {actionError}
+            </p>
+          )}
+          {pending && <p role="status">Saving your change…</p>}
           {data.role === 'owner' ? (
             <>
               <AppointmentForm
@@ -142,11 +166,10 @@ export function ResourceDialogs({
                 <div className="detail-actions">
                   <button
                     className="text-btn danger"
+                    disabled={pending}
                     onClick={() => {
                       if (confirm('Delete this appointment?'))
-                        void safeMutate(`appointments/${appointmentModal.id}`, 'DELETE').then(() =>
-                          setAppointmentModal(null),
-                        );
+                        void act(`appointments/${appointmentModal.id}`, 'DELETE');
                     }}
                   >
                     Delete appointment
@@ -173,12 +196,9 @@ export function ResourceDialogs({
                   !appointmentModal.acknowledged_at && (
                     <button
                       className="btn secondary"
+                      disabled={pending}
                       onClick={() =>
-                        void safeMutate(
-                          `appointments/${appointmentModal.id}/acknowledge`,
-                          'POST',
-                          {},
-                        ).then(() => setAppointmentModal(null))
+                        void act(`appointments/${appointmentModal.id}/acknowledge`, 'POST', {})
                       }
                     >
                       Acknowledge responsibility
@@ -187,12 +207,9 @@ export function ResourceDialogs({
                 {appointmentModal.transportation_status === 'needed_unassigned' && (
                   <button
                     className="btn primary"
+                    disabled={pending}
                     onClick={() =>
-                      void safeMutate(
-                        `appointments/${appointmentModal.id}/transportation`,
-                        'POST',
-                        {},
-                      ).then(() => setAppointmentModal(null))
+                      void act(`appointments/${appointmentModal.id}/transportation`, 'POST', {})
                     }
                   >
                     I can drive

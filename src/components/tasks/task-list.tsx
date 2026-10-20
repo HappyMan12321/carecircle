@@ -5,6 +5,7 @@ import type { CircleData, Task } from '@/types/domain';
 import { Avatar, Empty, formatDate, statusLabel, type Mutation } from '@/components/ui/primitives';
 import { canEditTask } from '@/features/auth/permissions';
 import { overdue } from '@/features/summaries/rules';
+import { matchesTaskFilter, dueToday, type TaskFilter } from '@/features/circles/filters';
 export function TaskList({
   data,
   userId,
@@ -12,6 +13,9 @@ export function TaskList({
   onEdit,
   onNew,
   compact = false,
+  filter = 'active',
+  onFilter,
+  pending = false,
 }: {
   data: CircleData;
   userId: string;
@@ -19,21 +23,17 @@ export function TaskList({
   onEdit: (t: Task) => void;
   onNew: () => void;
   compact?: boolean;
+  filter?: TaskFilter;
+  onFilter?: (filter: TaskFilter) => void;
+  pending?: boolean;
 }) {
-  const [filter, setFilter] = useState('active'),
-    [query, setQuery] = useState(''),
+  const [query, setQuery] = useState(''),
     [sort, setSort] = useState('due');
   const tasks = data.tasks
     .filter(
       (t) =>
-        (!compact ||
-          (!!t.due_at && new Date(t.due_at).toDateString() === new Date().toDateString())) &&
-        (filter === 'all' ||
-          (filter === 'active' && !['completed', 'cancelled'].includes(t.status)) ||
-          (filter === 'mine' &&
-            t.assigned_to === userId &&
-            !['completed', 'cancelled'].includes(t.status)) ||
-          filter === t.status) &&
+        (!compact || dueToday(t)) &&
+        matchesTaskFilter(t, filter, userId) &&
         t.title.toLowerCase().includes(query.toLowerCase()),
     )
     .sort((a, b) =>
@@ -43,7 +43,7 @@ export function TaskList({
     )
     .slice(0, compact ? 5 : undefined);
   return (
-    <section className="panel task-panel">
+    <section className="panel task-panel" aria-busy={pending}>
       <div className="panel-heading">
         <div>
           <h2>
@@ -70,11 +70,13 @@ export function TaskList({
           <select
             aria-label="Filter tasks"
             value={filter}
-            onChange={(e) => setFilter(e.target.value)}
+            onChange={(e) => onFilter?.(e.target.value as TaskFilter)}
           >
             <option value="active">Active tasks</option>
             <option value="all">All tasks</option>
             <option value="mine">Assigned to me</option>
+            <option value="today">Due today</option>
+            <option value="overdue">Overdue</option>
             <option value="unassigned">Unassigned</option>
             <option value="needs_help">Needs help</option>
             <option value="completed">Completed</option>
@@ -103,7 +105,7 @@ export function TaskList({
                 <button
                   className={`task-check ${t.status === 'completed' ? 'checked' : ''}`}
                   aria-label={`${t.status === 'completed' ? 'Reopen' : 'Complete'} ${t.title}`}
-                  disabled={!editable || t.status === 'cancelled'}
+                  disabled={pending || !editable || t.status === 'cancelled'}
                   onClick={() =>
                     void mutate(`tasks/${t.id}`, 'PATCH', {
                       status: t.status === 'completed' ? 'open' : 'completed',
@@ -131,6 +133,7 @@ export function TaskList({
                 ) : (
                   <button
                     className="claim-button"
+                    disabled={pending}
                     onClick={() => void mutate(`tasks/${t.id}/claim`, 'POST', {})}
                   >
                     + Claim task
