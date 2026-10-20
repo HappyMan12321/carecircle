@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './responsive.css';
 export const metadata: Metadata = {
   title: 'CareCircle — A little coordination. A lot of care.',
   description: 'A private, thoughtful space for families to coordinate everyday care.',

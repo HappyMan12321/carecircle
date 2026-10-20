@@ -20,13 +20,15 @@ export function Avatar({
   name: string;
   size?: 'normal' | 'small' | 'large';
 }) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const initials =
+    (parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts)
+      .map((part) => Array.from(part)[0])
+      .join('')
+      .toLocaleUpperCase() || '?';
   return (
-    <span className={`avatar avatar-${size} tone-${name.charCodeAt(0) % 5}`} title={name}>
-      {name
-        .split(' ')
-        .map((x) => x[0])
-        .slice(0, 2)
-        .join('')}
+    <span className={`avatar avatar-${size} tone-${(name.codePointAt(0) || 0) % 5}`} title={name}>
+      <span className="avatar-initials">{initials}</span>
     </span>
   );
 }

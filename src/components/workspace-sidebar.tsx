@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   CheckSquare,
   CalendarDays,
+  CalendarRange,
   Users,
   Activity,
   Settings,
@@ -21,6 +22,7 @@ import type { Circle, CircleData } from '@/types/domain';
 const nav = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'tasks', label: 'Tasks', icon: CheckSquare },
+  { id: 'calendar', label: 'Calendar', icon: CalendarRange },
   { id: 'appointments', label: 'Appointments', icon: CalendarDays },
   { id: 'members', label: 'Your circle', icon: Users },
   { id: 'activity', label: 'Activity', icon: Activity },
@@ -73,7 +75,7 @@ export function WorkspaceSidebar({
           <Heart size={18} />
         </span>
         <div>
-          <small>YOUR CARE CIRCLE</small>
+          <small>Your care circle</small>
           <select
             aria-label="Switch care circle"
             value={data?.circle.id || ''}

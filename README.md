@@ -165,3 +165,9 @@ Fictional data only:
 ### Completion details and member profiles
 
 Completing a task opens completion history with notes, private file uploads and a Mark incomplete action. Reopening updates workload counts, retains annotations, and restores the previous due date for an unchanged latest recurring occurrence. The Your circle page offers a small member profile with To do and Done tabs; completed work is attributed to the person who completed it. Text uses a larger consistent scale (14 px supporting labels, 16–18 px reading text). Files support PDF, JPG, PNG, WebP and plain text, up to 4 MB each; the fictional demo stores small files only in browser storage.
+
+### Responsive pages and calendar
+
+Calendar is available in the sidebar at `/circles/:id/calendar` (or `/demo?view=calendar`). Select a day to see completed tasks, tasks due and scheduled appointments, then open any event’s existing details. Completion dates use recorded completion times; undone completions and cancelled tasks are excluded. Repeating tasks show recorded completions plus their current next due occurrence, not invented future instances. Undated active tasks remain accessible below the agenda. Dates use the device’s local time zone; the selected day survives reload/back in the URL.
+
+Shared responsive rules adapt text, grids, forms and task cards to available content/panel width. Avatar boxes use fixed square proportions and isolated initial styles. The responsive suite covers public and shared workspace pages at 320, 390, 768, 1024, 1440 and 1920 px, checks avatar centering and sidebar offsets, and exercises resize-in-place draft retention and wide task-column alignment.

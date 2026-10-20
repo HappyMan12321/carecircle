@@ -28,7 +28,7 @@ jobs:
       - run: node --test scripts/verify-staged-deployment.test.mjs
       - run: npm run test:integration
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- e2e/demo.spec.ts
+      - run: npm run test:e2e -- e2e/demo.spec.ts e2e/responsive.spec.ts
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
       - uses: actions/upload-artifact@v4

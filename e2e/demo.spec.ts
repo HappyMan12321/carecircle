@@ -182,7 +182,7 @@ test('narrow responsibility layouts and password controls remain readable and fi
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/ui/tasks-mobile.png', fullPage: true });
   await page.goto('/register');
-  await expect(page.getByLabel('Password', { exact: true })).toHaveCSS('font-size', '18px');
+  await expect(page.getByLabel('Password', { exact: true })).toHaveCSS('font-size', '16px');
   await expect(page.getByRole('button', { name: 'Show password', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

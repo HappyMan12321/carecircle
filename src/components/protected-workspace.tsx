@@ -5,10 +5,12 @@ export async function ProtectedWorkspace({
   view = 'overview',
   circleId,
   filter,
+  date,
 }: {
   view?: string;
   circleId?: string;
   filter?: string;
+  date?: string;
 }) {
   let session;
   try {
@@ -25,6 +27,7 @@ export async function ProtectedWorkspace({
     <CareWorkspace
       initialView={view}
       initialFilter={filter}
+      initialDate={date}
       circleId={circleId}
       userId={session.user.id}
       displayName={profile?.display_name || 'Circle member'}
