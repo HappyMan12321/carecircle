@@ -3407,6 +3407,10 @@ body {
   width: 52px;
   height: 52px;
 }
+.workspace-footer,
+.main-content > .safety {
+  padding-right: 72px;
+}
 @media (max-width: 1100px) {
   .task-table-head {
     display: none;
@@ -3476,6 +3480,9 @@ body {
   .workspace-footer > span {
     max-width: none;
     text-align: left;
+  }
+  .main-content > .safety {
+    padding-right: 0;
   }
   .topbar {
     padding-inline: 16px;
