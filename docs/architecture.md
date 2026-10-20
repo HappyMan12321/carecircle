@@ -53,3 +53,7 @@ Tasks: overdue incomplete; deadline without assignee; help requested; assigned b
 ## Optional summary
 
 Facts are computed locally from aggregate counts. The server can request a short coordination suggestion from the provider; it sends only those counts, uses a timeout and JSON validation, and falls back on any provider failure. The provider cannot call tools or mutate data. Medical-language filtering is defense in depth, not a claim that a language model is medically reliable. Keep the feature disabled if that risk is inappropriate.
+
+## Calendar and responsive layout
+
+The protected calendar page reuses the circle snapshot and resource dialogs. Its derived event list includes active task deadlines, non-undone completion timestamps, and appointment starts. The selected local date is validated and stored in the route query; it never grants access. There is no separate event database or new write permission. Shared content/task container queries handle narrow columns independently of window width; a bounded rem-based type scale and square avatar tokens keep text alignment consistent.

@@ -7,9 +7,9 @@ Verified locally with Node 24 and npm. Browser checks for this UI batch use an i
 | Prettier formatting                        | Passed                                                                          |
 | ESLint                                     | Passed                                                                          |
 | TypeScript                                 | Passed                                                                          |
-| Vitest unit/API/summary tests              | 37 passed                                                                       |
+| Vitest unit/API/summary tests              | 41 passed                                                                       |
 | PostgreSQL migration/RLS integration tests | 22 passed                                                                       |
-| Playwright local UI regression suite       | 10 passed; opt-in hosted suite not run                                          |
+| Playwright local UI regression suite       | 20 passed; opt-in hosted suite not run                                          |
 | Optimized Next.js production build         | Passed                                                                          |
 | Production dependency audit                | Zero known vulnerabilities                                                      |
 | Development dependency audit               | Five high advisory entries in the lint glob chain; no compatible patch reported |
@@ -40,3 +40,9 @@ The source archive excludes dependencies, build output, environment secrets, and
 Local checks pass for completion notes, browser-only demo file upload/persistence, reopening, member To do/Done profiles and larger text. The database suite executes both new migrations (Storage policies against a minimal Storage schema), verifies owner/assignee notes, outsider denial, completion undo and recurring-date restoration/conflict protection. API tests verify sign-in and origin enforcement for files. Unit tests verify safe filenames/types/sizes and undo-aware workload counts. Production build passes.
 
 The two forward migrations (`202610190001`, `202610190002`) were applied together in a transaction through the CareCircle Supabase SQL editor and recorded in migration history. The resulting task-files bucket is private with a 4,194,304-byte limit. Existing family records were not edited. End-to-end authenticated hosted file transfer has not yet been exercised with a real user file; automated local transfer uses fictional browser-only data.
+
+## Responsive layout and calendar — October 20, 2026
+
+The public landing/auth/recovery/invitation/404 pages and every shared workspace section (overview, tasks, appointments, calendar, members, activity and settings) were exercised at six widths: 320, 390, 768, 1024, 1440 and 1920 px. All 84 page/width combinations fit horizontally; visible avatars remain square with centered initials. Additional browser checks verify consistent wide task columns, sidebar offsets, usable actions/draft retention during resizing, date reload/back behavior, completion filters, event details, and calendar updates after task completion. The new-circle and authentication callback/failure variants were reviewed from their implementations; private family records were not used for this review. No new accounts/emails/real task changes were made.
+
+Local results: 41 unit/API checks, 22 PostgreSQL/RLS checks, 20 browser checks, eight release-script checks, lint/types/format and production build. Calendar requires no schema migration or broader permissions; it derives events from the existing authorized circle snapshot. It shows actual recorded completions and the next recurring due occurrence, and uses the device’s time zone. Hosted authenticated file transfer remains the previously documented manual check.

@@ -7,6 +7,7 @@ import { useCircle } from '@/features/circles/use-circle';
 import { DEMO_USER } from '@/features/circles/demo';
 import type { Task, Appointment } from '@/types/domain';
 import { Safety, Empty } from '@/components/ui/primitives';
+import { CareCalendar } from '@/components/care-calendar';
 import { TaskList } from '@/components/tasks/task-list';
 import { AppointmentList } from '@/components/appointments/appointment-list';
 import { Dashboard } from '@/components/dashboard';
@@ -20,6 +21,7 @@ import { taskFilter } from '@/features/circles/filters';
 export function CareWorkspace({
   initialView = 'overview',
   initialFilter,
+  initialDate,
   circleId,
   userId = DEMO_USER,
   displayName = 'Maria Chen',
@@ -27,6 +29,7 @@ export function CareWorkspace({
 }: {
   initialView?: string;
   initialFilter?: string;
+  initialDate?: string;
   circleId?: string;
   userId?: string;
   displayName?: string;
@@ -87,6 +90,18 @@ export function CareWorkspace({
           demo={demo}
           onError={state.setError}
         />
+        {feedback && (
+          <div className="toast" role="status">
+            {feedback}
+            <button
+              className="icon-btn"
+              onClick={() => state.setFeedback('')}
+              aria-label="Dismiss notification"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
         <main className="main-content">
           {demo && (
             <div className="demo-banner">
@@ -122,18 +137,6 @@ export function CareWorkspace({
               </button>
             </div>
           )}
-          {feedback && (
-            <div className="toast" role="status">
-              {feedback}
-              <button
-                className="icon-btn"
-                onClick={() => state.setFeedback('')}
-                aria-label="Dismiss notification"
-              >
-                <X size={15} />
-              </button>
-            </div>
-          )}
           {loading ? (
             <div className="loading" role="status">
               <span className="spinner" />
@@ -165,20 +168,24 @@ export function CareWorkspace({
                         ? 'A plan for the everyday.'
                         : view === 'appointments'
                           ? 'Every visit, a little easier.'
-                          : view === 'members'
-                            ? 'Your people. Your circle.'
-                            : view === 'activity'
-                              ? 'Keeping everyone in the loop.'
-                              : 'Make yourself at home.'}
+                          : view === 'calendar'
+                            ? 'Your circle, day by day.'
+                            : view === 'members'
+                              ? 'Your people. Your circle.'
+                              : view === 'activity'
+                                ? 'Keeping everyone in the loop.'
+                                : 'Make yourself at home.'}
                     </h1>
                     <p>
                       {view === 'tasks'
                         ? 'See what needs doing, and where you can lend a hand.'
                         : view === 'appointments'
                           ? 'The when, the where, and the getting there.'
-                          : view === 'members'
-                            ? 'Everyone has something to give.'
-                            : 'A shared space that works for your family.'}
+                          : view === 'calendar'
+                            ? 'Completed tasks, things to do, and scheduled visits in one place.'
+                            : view === 'members'
+                              ? 'Everyone has something to give.'
+                              : 'A shared space that works for your family.'}
                     </p>
                   </div>
                   {view === 'tasks' ? (
@@ -229,6 +236,21 @@ export function CareWorkspace({
                   filter={initialFilter === 'rides' ? 'rides' : 'all'}
                   onFilter={(filter) => navigate('appointments', filter)}
                   pending={pending}
+                />
+              )}
+              {view === 'calendar' && (
+                <CareCalendar
+                  data={data}
+                  date={initialDate}
+                  onTask={setTaskModal}
+                  onAppointment={setAppointmentModal}
+                  onDate={(date) =>
+                    router.push(
+                      demo
+                        ? `/demo?view=calendar&date=${date}`
+                        : `/circles/${data.circle.id}/calendar?date=${date}`,
+                    )
+                  }
                 />
               )}
               {view === 'members' && (

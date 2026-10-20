@@ -170,3 +170,9 @@ describe('safe authentication destinations', () => {
     expect(mocks.updateUser).not.toHaveBeenCalled();
   });
 });
+
+it('preserves private calendar dates while rejecting extra external navigation parameters', () => {
+  const calendar = '/circles/20000000-0000-4000-8000-000000000001/calendar?date=2026-10-20';
+  expect(authDestination(calendar)).toBe(calendar);
+  expect(authDestination(calendar + '&next=https://evil.example')).toBe('/dashboard');
+});

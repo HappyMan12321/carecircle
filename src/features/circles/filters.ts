@@ -34,7 +34,9 @@ export function matchesTaskFilter(
 }
 export function workspaceView(value: unknown) {
   return typeof value === 'string' &&
-    ['overview', 'tasks', 'appointments', 'members', 'activity', 'settings'].includes(value)
+    ['overview', 'tasks', 'appointments', 'members', 'activity', 'settings', 'calendar'].includes(
+      value,
+    )
     ? value
     : 'overview';
 }

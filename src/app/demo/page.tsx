@@ -10,6 +10,7 @@ export default async function Page({
     <CareWorkspace
       demo
       initialView={workspaceView(query.view)}
+      initialDate={typeof query.date === 'string' ? query.date : undefined}
       initialFilter={typeof query.filter === 'string' ? query.filter : undefined}
     />
   );
