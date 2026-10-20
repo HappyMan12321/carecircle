@@ -26,6 +26,7 @@ beforeAll(async () => {
     `create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated;grant select,insert on storage.objects to authenticated;`,
   );
   await db.exec(readFileSync('supabase/migrations/202610190002_task_files.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/202610200001_completion_activity.sql', 'utf8'));
   await db.query(
     'insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now()),($3,$4,now()),($5,$6,now())',
     [owner, 'owner@example.test', member, 'member@example.test', outsider, 'other@example.test'],
@@ -342,13 +343,22 @@ describe('actual PostgreSQL migration and authorization', () => {
     await expect(as(outsider, 'select public.undo_task_completion($1)', [c])).rejects.toThrow();
     await as(member, 'select public.undo_task_completion($1)', [c]);
     expect(
+      (
+        await as<{ count: number }>(
+          member,
+          "select count(*)::int count from public.activity_events where resource_id=$1 and action='task_completed'",
+          [t],
+        )
+      ).rows[0].count,
+    ).toBe(1);
+    expect(
       new Date(
         (await as<{ due_at: string }>(member, 'select due_at from public.tasks where id=$1', [t]))
           .rows[0].due_at,
       ).toISOString(),
     ).toBe('2026-10-19T12:00:00.000Z');
     await as(member, "update public.tasks set status='completed' where id=$1", [t]);
-    await as(member, "update public.tasks set title='Changed walk' where id=$1", [t]);
+    await as(member, "update public.tasks set due_at=due_at+interval '1 hour' where id=$1", [t]);
     await expect(as(member, 'select public.undo_task_completion($1)', [c])).rejects.toThrow();
   });
   it('keeps activity and completion history immutable', async () => {
