@@ -232,7 +232,13 @@ export function CareWorkspace({
                 />
               )}
               {view === 'members' && (
-                <Members data={data} userId={userId} demo={demo} mutate={mutate} />
+                <Members
+                  data={data}
+                  userId={userId}
+                  demo={demo}
+                  mutate={mutate}
+                  onTask={setTaskModal}
+                />
               )}
               {view === 'activity' && <ActivityFeed data={data} mutate={mutate} />}
               {view === 'settings' && (
@@ -273,7 +279,12 @@ export function CareWorkspace({
         userId={userId}
         mutate={mutate}
         pending={pending}
-        taskModal={taskModal}
+        taskModal={
+          taskModal && taskModal !== 'new'
+            ? data?.tasks.find((t) => t.id === taskModal.id) || taskModal
+            : taskModal
+        }
+        demo={demo}
         setTaskModal={setTaskModal}
         appointmentModal={appointmentModal}
         setAppointmentModal={setAppointmentModal}

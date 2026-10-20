@@ -19,7 +19,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: 'Avenir Next', 'Segoe UI', Arial, sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   -webkit-font-smoothing: antialiased;
 }
 button,
@@ -71,12 +71,12 @@ h1 {
   font-size: 38px;
 }
 h2 {
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.2px;
 }
 h3 {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 p {
@@ -108,7 +108,7 @@ textarea::placeholder {
   color: #9698a0;
 }
 small {
-  font-size: 11px;
+  font-size: 14px;
 }
 .brand {
   display: inline-flex;
@@ -149,7 +149,7 @@ small {
   gap: 9px;
   border-radius: 8px;
   padding: 12px 18px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.5;
   transition:
@@ -176,7 +176,7 @@ small {
   gap: 6px;
   align-items: center;
   color: var(--coral);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   padding: 4px 0;
 }
@@ -197,7 +197,7 @@ small {
   color: #a93835;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 1.6px;
   font-weight: 650;
   color: #8d6256;
@@ -210,7 +210,7 @@ small {
   width: 35px;
   height: 35px;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   flex-shrink: 0;
   border: 2px solid #fff;
@@ -218,13 +218,13 @@ small {
 .avatar-small {
   width: 27px;
   height: 27px;
-  font-size: 9px;
+  font-size: 14px;
   border-width: 1px;
 }
 .avatar-large {
   width: 44px;
   height: 44px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .tone-0 {
   background: #f0dccc;
@@ -291,7 +291,7 @@ small {
 }
 .circle-selector small {
   display: block;
-  font-size: 8px;
+  font-size: 14px;
   letter-spacing: 1.1px;
   color: var(--muted);
   margin-bottom: 5px;
@@ -300,7 +300,7 @@ small {
   border: 0;
   background: none;
   padding: 0;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   appearance: none;
   border-radius: 0;
@@ -310,7 +310,7 @@ small {
   color: #7a7c82;
 }
 .nav-caption {
-  font-size: 9px;
+  font-size: 14px;
   letter-spacing: 1.3px;
   color: #898c92;
   margin: 33px 12px 14px;
@@ -323,7 +323,7 @@ small {
   text-align: left;
   padding: 13px 15px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 15px;
   color: #676c75;
   margin-bottom: 5px;
   font-weight: 500;
@@ -343,7 +343,7 @@ small {
   margin-left: auto;
   background: #eeeae4;
   color: #64666c;
-  font-size: 10px;
+  font-size: 14px;
   padding: 1px 6px;
   border-radius: 5px;
 }
@@ -375,7 +375,7 @@ small {
   margin-bottom: 8px;
 }
 .sidebar-note p {
-  font-size: 11px;
+  font-size: 14px;
   color: #77786e;
   line-height: 1.7;
 }
@@ -383,7 +383,7 @@ small {
   display: flex;
   align-items: center;
   gap: 15px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   padding: 13px 0 0;
 }
@@ -401,11 +401,11 @@ small {
 }
 .sidebar-user strong {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
 }
 .sidebar-user small {
   display: block;
-  font-size: 9px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 4px;
 }
@@ -429,7 +429,7 @@ small {
   display: flex;
   gap: 15px;
   align-items: center;
-  font-size: 11px;
+  font-size: 14px;
   color: #888b92;
 }
 .breadcrumbs strong {
@@ -442,7 +442,7 @@ small {
   align-items: center;
 }
 .topbar-date {
-  font-size: 11px;
+  font-size: 14px;
   color: #777b83;
 }
 .topbar-divider {
@@ -482,14 +482,14 @@ small {
   z-index: 40;
 }
 .notification-popover > p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 20px;
 }
 .notification-item {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 14px;
 }
 .notification-item .text-btn {
   margin-top: 5px;
@@ -503,7 +503,7 @@ small {
   display: flex;
   align-items: center;
   gap: 15px;
-  font-size: 10px;
+  font-size: 14px;
   border: 1px solid #e5dfce;
   background: #faf6eb;
   color: #796c4e;
@@ -516,7 +516,7 @@ small {
 }
 .demo-banner button,
 .demo-banner a {
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -540,7 +540,7 @@ small {
 .welcome p,
 .page-heading p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 11px;
 }
 .circle-people {
@@ -557,10 +557,10 @@ small {
   margin-left: -7px;
   width: 33px;
   height: 33px;
-  font-size: 10px;
+  font-size: 14px;
 }
 .circle-people > span {
-  font-size: 10px;
+  font-size: 14px;
   color: #81858b;
 }
 .care-note {
@@ -586,12 +586,12 @@ small {
   flex-shrink: 0;
 }
 .care-note strong {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #525e45;
 }
 .care-note p {
-  font-size: 11px;
+  font-size: 14px;
   color: #748067;
   margin-top: 4px;
 }
@@ -652,7 +652,7 @@ small {
 }
 .stats-grid small {
   display: block;
-  font-size: 10px;
+  font-size: 14px;
   color: #7e8188;
   margin-top: 8px;
 }
@@ -669,20 +669,20 @@ small {
   margin-bottom: 15px;
 }
 .section-title h2 {
-  font-size: 15px;
+  font-size: 17px;
   display: flex;
   align-items: center;
   gap: 9px;
 }
 .section-title > span {
-  font-size: 10px;
+  font-size: 14px;
   color: #93949a;
 }
 .count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 500;
   min-width: 19px;
   height: 19px;
@@ -722,7 +722,7 @@ small {
   align-items: center;
   gap: 7px;
   color: #a47253;
-  font-size: 8px;
+  font-size: 14px;
   letter-spacing: 1px;
   font-weight: 600;
   margin-bottom: 14px;
@@ -744,14 +744,14 @@ small {
   margin-left: auto;
 }
 .attention-card h3 {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .attention-card p {
-  font-size: 10px;
+  font-size: 14px;
   color: #8c817a;
   margin-top: 7px;
   min-height: 34px;
@@ -767,7 +767,7 @@ small {
   padding: 12px 0 0;
   border-top: 1px solid #eaded3;
   margin-top: 12px;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
   color: #a06d4e;
 }
@@ -794,7 +794,7 @@ small {
   border-radius: 9px;
 }
 .all-clear p {
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 4px;
 }
 .dashboard-columns {
@@ -820,15 +820,15 @@ small {
   gap: 10px;
 }
 .panel-heading p {
-  font-size: 10px;
+  font-size: 14px;
   color: #909298;
   margin-top: 6px;
 }
 .panel-heading h2 {
-  font-size: 14px;
+  font-size: 16px;
 }
 .panel-heading .text-btn {
-  font-size: 10px;
+  font-size: 14px;
 }
 .task-table {
   width: 100%;
@@ -846,7 +846,7 @@ small {
 .task-table-head {
   background: #fcfcfa;
   border-block: 1px solid #f0f0eb;
-  font-size: 8px;
+  font-size: 14px;
   color: #92949b;
   letter-spacing: 0.7px;
   padding-block: 11px;
@@ -854,7 +854,7 @@ small {
 .task-row {
   border-bottom: 1px solid #f0f0eb;
   min-height: 79px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .task-row:last-child {
   border-bottom: 0;
@@ -891,7 +891,7 @@ small {
 .title-button {
   text-align: left;
   padding: 0;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.55;
   display: flex;
@@ -903,7 +903,7 @@ small {
 }
 .task-category {
   display: block;
-  font-size: 9px;
+  font-size: 14px;
   color: #9a9da3;
   margin-top: 4px;
 }
@@ -911,19 +911,19 @@ small {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 14px;
   color: #737780;
 }
 .claim-button {
   border: 1px dashed #d8d5cf;
   padding: 5px 7px;
   border-radius: 5px;
-  font-size: 9px;
+  font-size: 14px;
   color: #8a8175;
   white-space: nowrap;
 }
 .due-date {
-  font-size: 9px;
+  font-size: 14px;
   color: #7e838a;
   display: flex;
   align-items: center;
@@ -938,7 +938,7 @@ small {
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  font-size: 8px;
+  font-size: 14px;
   font-weight: 500;
   padding: 4px 7px;
   border-radius: 5px;
@@ -1003,7 +1003,7 @@ small {
 }
 .date-tile span {
   text-transform: uppercase;
-  font-size: 8px;
+  font-size: 14px;
   font-weight: 600;
   color: #a097aa;
   letter-spacing: 1px;
@@ -1019,12 +1019,12 @@ small {
   min-width: 0;
 }
 .appointment-info .title-button {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
 }
 .appointment-info > p {
   color: #858891;
-  font-size: 9px;
+  font-size: 14px;
   margin-top: 5px;
 }
 .appointment-info p.location {
@@ -1032,7 +1032,7 @@ small {
   gap: 4px;
   align-items: center;
   color: #999ba2;
-  font-size: 9px;
+  font-size: 14px;
 }
 .appointment-bottom {
   display: flex;
@@ -1045,7 +1045,7 @@ small {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 9px;
+  font-size: 14px;
   background: #f7ede5;
   color: #ac7d53;
   border: 1px solid #eddfd1;
@@ -1054,7 +1054,7 @@ small {
 }
 .ride-ready {
   color: #83917b;
-  font-size: 8px;
+  font-size: 14px;
   display: flex;
   align-items: center;
   gap: 3px;
@@ -1069,7 +1069,7 @@ small {
   display: flex;
   gap: 15px;
   padding: 0 22px 16px;
-  font-size: 8px;
+  font-size: 14px;
   color: #96969e;
 }
 .workload-legend span {
@@ -1096,10 +1096,10 @@ small {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 14px;
 }
 .workload-name small {
-  font-size: 8px;
+  font-size: 14px;
   color: #96949c;
   margin-left: auto;
 }
@@ -1120,12 +1120,12 @@ small {
   border-radius: 4px;
 }
 .workload-details {
-  font-size: 8px;
+  font-size: 14px;
   color: #90938d;
   margin: 5px 0 0 32px;
 }
 .unassigned-note {
-  font-size: 9px;
+  font-size: 14px;
   background: #f9f8f4;
   margin: 0 22px;
   padding: 10px;
@@ -1135,7 +1135,7 @@ small {
 }
 .workload-disclaimer {
   padding: 14px 22px 20px;
-  font-size: 8px;
+  font-size: 14px;
   color: #969992;
   line-height: 1.7;
 }
@@ -1172,12 +1172,12 @@ small {
   flex-shrink: 0;
 }
 .completion-row strong {
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
 }
 .completion-row p {
-  font-size: 9px;
+  font-size: 14px;
   color: #999da1;
   margin-top: 5px;
 }
@@ -1200,17 +1200,17 @@ small {
   line-height: 1.35;
 }
 .summary-panel > p {
-  font-size: 10px;
+  font-size: 14px;
   margin-top: 9px;
   color: #9a90a6;
 }
 .summary-panel .text-btn {
   margin-top: 18px;
-  font-size: 10px;
+  font-size: 14px;
   color: #89739d;
 }
 .summary-result {
-  font-size: 10px;
+  font-size: 14px;
   border-top: 1px solid #e1d9e8;
   margin-top: 15px;
   padding-top: 15px;
@@ -1219,7 +1219,7 @@ small {
   margin: 5px 0 10px;
 }
 .summary-result small {
-  font-size: 8px;
+  font-size: 14px;
 }
 .workspace-footer {
   display: flex;
@@ -1228,7 +1228,7 @@ small {
   border-top: 1px solid var(--line);
   margin-top: 32px;
   padding: 21px 0 12px;
-  font-size: 9px;
+  font-size: 14px;
   color: #8e928a;
 }
 .workspace-footer > span {
@@ -1240,7 +1240,7 @@ small {
   color: #b2b99f;
 }
 .safety {
-  font-size: 9px;
+  font-size: 14px;
   line-height: 1.7;
   color: #8c8e92;
   max-width: 900px;
@@ -1273,7 +1273,7 @@ small {
   font-size: 33px;
 }
 .page-heading .eyebrow {
-  font-size: 9px;
+  font-size: 14px;
 }
 .filters {
   display: flex;
@@ -1282,7 +1282,7 @@ small {
 }
 .filters select {
   width: auto;
-  font-size: 11px;
+  font-size: 14px;
   padding: 9px 24px 9px 10px;
 }
 .search-field {
@@ -1297,7 +1297,7 @@ small {
   color: #a3a4a8;
 }
 .search-field input {
-  font-size: 11px;
+  font-size: 14px;
   padding: 10px 10px 10px 36px;
 }
 .today-panel {
@@ -1306,7 +1306,7 @@ small {
 }
 .today-panel p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 8px;
 }
 .members-layout {
@@ -1326,10 +1326,10 @@ small {
   flex: 1;
 }
 .member-row h3 {
-  font-size: 13px;
+  font-size: 15px;
 }
 .member-row p {
-  font-size: 10px;
+  font-size: 14px;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -1337,7 +1337,7 @@ small {
   margin-top: 6px;
 }
 .member-row .text-btn {
-  font-size: 10px;
+  font-size: 14px;
 }
 .invite-panel {
   padding: 28px;
@@ -1350,37 +1350,37 @@ small {
   margin: 20px 0 14px;
 }
 .invite-panel p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .invite-panel form {
   margin: 24px 0 20px;
 }
 .invite-panel label {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   display: block;
 }
 .invite-panel input {
   margin: 8px 0 15px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .invite-panel .btn {
   width: 100%;
 }
 .invite-panel > small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 14px;
 }
 .invitation-result {
   background: #f5f6f0;
   padding: 14px;
   border-radius: 8px;
   margin-bottom: 15px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .invitation-result p {
-  font-size: 10px;
+  font-size: 14px;
 }
 .activity-panel {
   max-width: 850px;
@@ -1393,7 +1393,7 @@ small {
   border-radius: 9px;
 }
 .update-form label {
-  font-size: 11px;
+  font-size: 14px;
   display: block;
   margin-bottom: 10px;
 }
@@ -1402,7 +1402,7 @@ small {
   gap: 10px;
 }
 .update-form input {
-  font-size: 12px;
+  font-size: 14px;
 }
 .activity-feed {
   padding: 5px 25px;
@@ -1423,7 +1423,7 @@ small {
   color: #adb5a7;
 }
 .activity-row p {
-  font-size: 12px;
+  font-size: 14px;
   color: #8b8e93;
 }
 .activity-row strong {
@@ -1431,19 +1431,19 @@ small {
   color: #555b64;
 }
 .activity-row span {
-  font-size: 11px;
+  font-size: 14px;
   color: #8e8277;
   display: block;
   margin-top: 4px;
 }
 .activity-row small {
   display: block;
-  font-size: 9px;
+  font-size: 14px;
   color: #a5a6aa;
   margin-top: 7px;
 }
 .activity-row blockquote {
-  font-size: 12px;
+  font-size: 14px;
   margin: 10px 0;
   border-left: 2px solid #cfc6db;
   padding: 7px 12px;
@@ -1460,7 +1460,7 @@ small {
   padding: 25px;
 }
 .subtle {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
 }
 .checkbox-label {
@@ -1484,7 +1484,7 @@ small {
   grid-template-columns: 1fr;
 }
 .form-grid label {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   display: block;
   line-height: 1.5;
@@ -1494,7 +1494,7 @@ small {
 .form-grid label select {
   display: block;
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 400;
 }
 .form-grid .checkbox-label input {
@@ -1507,7 +1507,7 @@ small {
   font-weight: 400;
   color: #96999e;
   margin-left: 4px;
-  font-size: 10px;
+  font-size: 14px;
 }
 .form-footer {
   display: flex;
@@ -1523,14 +1523,14 @@ small {
   border: 1px solid #ebd2c8;
   border-radius: 7px;
   color: #a44436;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .form-success {
   padding: 14px;
   background: #f0f5ea;
   color: #5b7549;
-  font-size: 12px;
+  font-size: 14px;
   border-radius: 7px;
 }
 .modal {
@@ -1570,13 +1570,13 @@ small {
 }
 .task-details {
   line-height: 1.7;
-  font-size: 13px;
+  font-size: 15px;
 }
 .task-details dl {
   display: grid;
   grid-template-columns: 80px 1fr;
   gap: 10px;
-  font-size: 12px;
+  font-size: 14px;
   margin: 20px 0;
 }
 .task-details dt {
@@ -1608,7 +1608,7 @@ small {
   margin-bottom: 10px;
 }
 .empty p {
-  font-size: 11px;
+  font-size: 14px;
   max-width: 320px;
   margin: auto;
 }
@@ -1621,7 +1621,7 @@ small {
   background: #fbf3ed;
   border-radius: 8px;
   margin-bottom: 20px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .alert p {
   flex: 1;
@@ -1637,7 +1637,7 @@ small {
   padding: 11px 12px 11px 18px;
   box-shadow: 0 6px 20px #28322222;
   border-radius: 10px;
-  font-size: 12px;
+  font-size: 14px;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -1652,7 +1652,7 @@ small {
   justify-content: center;
   gap: 13px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
 }
 .spinner {
   width: 20px;
@@ -1700,7 +1700,7 @@ small {
   display: flex;
   align-items: center;
   gap: 34px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .landing-hero {
   max-width: 1320px;
@@ -1715,7 +1715,7 @@ small {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 1.8px;
 }
 .landing-copy h1 {
@@ -1734,7 +1734,7 @@ small {
   color: #b2735c;
 }
 .landing-copy > p {
-  font-size: 15px;
+  font-size: 17px;
   line-height: 1.85;
   max-width: 400px;
   color: #86867b;
@@ -1747,18 +1747,18 @@ small {
   flex-wrap: wrap;
 }
 .hero-actions .btn {
-  font-size: 12px;
+  font-size: 14px;
   padding: 14px 18px;
 }
 .hero-actions .text-btn {
-  font-size: 11px;
+  font-size: 14px;
 }
 .hero-trust {
   display: flex;
   gap: 9px;
   align-items: center;
   color: #929084;
-  font-size: 10px;
+  font-size: 14px;
   margin-top: 30px;
 }
 .hero-trust svg {
@@ -1844,12 +1844,12 @@ small {
 }
 .art-note strong {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
 }
 .art-note small {
   display: block;
-  font-size: 9px;
+  font-size: 14px;
   color: #a4a296;
   margin-top: 5px;
 }
@@ -1860,7 +1860,7 @@ small {
   place-items: center;
   background: #e9d9c6;
   border-radius: 50%;
-  font-size: 12px;
+  font-size: 14px;
   color: #8e7355;
 }
 .art-note > svg {
@@ -1886,7 +1886,7 @@ small {
   bottom: -10px;
   left: 40px;
   font-family: Georgia, serif;
-  font-size: 15px;
+  font-size: 17px;
   font-style: italic;
   color: #a69e8b;
   transform: rotate(-8deg);
@@ -1901,7 +1901,7 @@ small {
   padding: 55px 0 70px;
 }
 .landing-features .eyebrow {
-  font-size: 8px;
+  font-size: 14px;
 }
 .landing-features h2 {
   font-family: Georgia, serif;
@@ -1916,11 +1916,11 @@ small {
   stroke-width: 1.5;
 }
 .landing-features h3 {
-  font-size: 13px;
+  font-size: 15px;
   margin-bottom: 12px;
 }
 .landing-features p {
-  font-size: 12px;
+  font-size: 14px;
   color: #929186;
   line-height: 1.85;
 }
@@ -1944,7 +1944,7 @@ small {
   font-weight: 400;
 }
 .landing-bottom p {
-  font-size: 12px;
+  font-size: 14px;
   color: #93947f;
   margin: 12px 0 22px;
 }
@@ -1957,12 +1957,12 @@ small {
   align-items: center;
 }
 .landing-footer .safety {
-  font-size: 9px;
+  font-size: 14px;
   max-width: 600px;
 }
 .landing-footer > span:last-child {
   margin-left: auto;
-  font-size: 9px;
+  font-size: 14px;
   color: #929083;
 }
 .auth-page {
@@ -2002,7 +2002,7 @@ small {
 }
 .auth-story p {
   color: #90917d;
-  font-size: 13px;
+  font-size: 15px;
   margin-top: 25px;
 }
 .auth-private {
@@ -2010,11 +2010,11 @@ small {
   align-items: center;
   gap: 8px;
   color: #96977d;
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 35px;
 }
 .auth-story > small {
-  font-size: 10px;
+  font-size: 14px;
   color: #9a9a83;
 }
 .auth-main {
@@ -2032,7 +2032,7 @@ small {
   line-height: 1.17;
 }
 .auth-box > p {
-  font-size: 12px;
+  font-size: 14px;
   color: #96968c;
   margin: 18px 0 25px;
 }
@@ -2045,7 +2045,7 @@ small {
 }
 .auth-box .auth-other {
   text-align: center;
-  font-size: 11px;
+  font-size: 14px;
   margin: 25px 0;
 }
 .auth-other a {
@@ -2053,12 +2053,12 @@ small {
   font-weight: 600;
 }
 .auth-box .safety {
-  font-size: 9px;
+  font-size: 14px;
   color: #a4a49b;
   margin-top: 35px;
 }
 .forgot-link {
-  font-size: 10px;
+  font-size: 14px;
   color: var(--coral);
   justify-self: end;
   margin-top: -8px;
@@ -2069,18 +2069,18 @@ small {
   padding: 15px;
   border-radius: 8px;
   margin: 20px 0;
-  font-size: 11px;
+  font-size: 14px;
   color: #8e7a4c;
 }
 .setup-note p {
-  font-size: 10px;
+  font-size: 14px;
   margin-top: 5px;
 }
 .setup-note a {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
   margin-top: 8px;
 }
@@ -2107,7 +2107,7 @@ small {
   font-size: 35px;
 }
 .new-circle-panel > p {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin: 18px 0 25px;
 }
@@ -2115,7 +2115,7 @@ small {
   margin-top: 27px;
 }
 .new-circle-panel .safety {
-  font-size: 9px;
+  font-size: 14px;
   margin-top: 25px;
 }
 @media (min-width: 1500px) {
@@ -2189,7 +2189,7 @@ small {
     display: none;
   }
   .badge {
-    font-size: 7px;
+    font-size: 14px;
     padding: 4px 5px;
   }
   .attention-card {
@@ -2203,7 +2203,7 @@ small {
     padding: 20px 17px;
   }
   .panel-heading h2 {
-    font-size: 13px;
+    font-size: 15px;
   }
   .appointment-items {
     padding-inline: 17px;
@@ -2212,7 +2212,7 @@ small {
     gap: 9px;
   }
   .appointment-info .title-button {
-    font-size: 10px;
+    font-size: 14px;
   }
   .workload-person {
     padding-inline: 17px;
@@ -2270,7 +2270,7 @@ small {
     padding: 15px 12px;
   }
   .stats-grid small {
-    font-size: 9px;
+    font-size: 14px;
   }
   .stats-grid > button > svg {
     display: none;
@@ -2279,16 +2279,16 @@ small {
     font-size: 35px;
   }
   .circle-people > span {
-    font-size: 9px;
+    font-size: 14px;
   }
   .section-title > span {
     display: none;
   }
   .attention-card h3 {
-    font-size: 11px;
+    font-size: 14px;
   }
   .demo-banner {
-    font-size: 9px;
+    font-size: 14px;
     gap: 8px;
   }
   .demo-banner a {
@@ -2313,7 +2313,7 @@ small {
     font-size: 49px;
   }
   .landing-copy > p {
-    font-size: 13px;
+    font-size: 15px;
   }
   .hero-art {
     transform: scale(0.8);
@@ -2336,11 +2336,11 @@ small {
     gap: 14px;
   }
   .hero-trust {
-    font-size: 9px;
+    font-size: 14px;
     gap: 5px;
   }
   .landing-copy .eyebrow {
-    font-size: 8px;
+    font-size: 14px;
   }
 }
 @media (max-width: 800px) {
@@ -2379,7 +2379,7 @@ small {
     height: 66px;
   }
   .topbar-date {
-    font-size: 10px;
+    font-size: 14px;
   }
   .topbar-actions {
     gap: 13px;
@@ -2486,7 +2486,7 @@ small {
   }
   .breadcrumbs {
     gap: 8px;
-    font-size: 10px;
+    font-size: 14px;
   }
   .breadcrumbs > span {
     display: none;
@@ -2498,7 +2498,7 @@ small {
     gap: 9px;
   }
   .topbar-date {
-    font-size: 9px;
+    font-size: 14px;
   }
   .topbar-divider {
     display: none;
@@ -2512,12 +2512,12 @@ small {
     font-size: 32px;
   }
   .welcome .eyebrow {
-    font-size: 8px;
+    font-size: 14px;
     letter-spacing: 1.1px;
     margin-bottom: 10px;
   }
   .welcome p {
-    font-size: 11px;
+    font-size: 14px;
     line-height: 1.7;
     max-width: 240px;
   }
@@ -2536,7 +2536,7 @@ small {
   .avatar-stack .avatar {
     width: 26px;
     height: 26px;
-    font-size: 8px;
+    font-size: 14px;
   }
   .care-note {
     padding: 14px 13px;
@@ -2544,10 +2544,10 @@ small {
     margin-bottom: 18px;
   }
   .care-note strong {
-    font-size: 11px;
+    font-size: 14px;
   }
   .care-note p {
-    font-size: 10px;
+    font-size: 14px;
     max-width: 240px;
   }
   .note-icon {
@@ -2575,7 +2575,7 @@ small {
     font-size: 26px;
   }
   .stats-grid small {
-    font-size: 10px;
+    font-size: 14px;
   }
   .stats-grid .stat-icon {
     width: 37px;
@@ -2592,20 +2592,20 @@ small {
     margin-bottom: 10px;
   }
   .attention-card h3 {
-    font-size: 13px;
+    font-size: 15px;
   }
   .attention-card p {
-    font-size: 11px;
+    font-size: 14px;
     min-height: 0;
     margin-top: 6px;
   }
   .attention-card button {
     padding-top: 10px;
     margin-top: 12px;
-    font-size: 11px;
+    font-size: 14px;
   }
   .section-title h2 {
-    font-size: 14px;
+    font-size: 16px;
   }
   .dashboard-columns {
     gap: 18px;
@@ -2624,7 +2624,7 @@ small {
     gap: 11px;
   }
   .task-title-cell .title-button {
-    font-size: 11px;
+    font-size: 14px;
   }
   .task-row .assignee {
     grid-column: 2;
@@ -2633,14 +2633,14 @@ small {
   .task-row .due-date {
     grid-column: 2;
     grid-row: 2;
-    font-size: 9px;
+    font-size: 14px;
     justify-content: flex-start;
   }
   .task-row .badge {
     grid-column: 1;
     grid-row: 3;
     margin-left: 28px;
-    font-size: 8px;
+    font-size: 14px;
   }
   .task-row > .icon-btn {
     grid-column: 3;
@@ -2667,21 +2667,21 @@ small {
     font-size: 23px;
   }
   .summary-panel > p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .summary-panel .text-btn {
-    font-size: 11px;
+    font-size: 14px;
     margin-top: 12px;
   }
   .appointment-items {
     padding-inline: 18px;
   }
   .appointment-info .title-button {
-    font-size: 12px;
+    font-size: 14px;
   }
   .appointment-info > p,
   .appointment-info p.location {
-    font-size: 10px;
+    font-size: 14px;
   }
   .appointment-main {
     gap: 15px;
@@ -2690,22 +2690,22 @@ small {
     margin-top: 17px;
   }
   .ride-needed {
-    font-size: 10px;
+    font-size: 14px;
   }
   .ride-ready {
-    font-size: 10px;
+    font-size: 14px;
   }
   .workload-name {
-    font-size: 11px;
+    font-size: 14px;
   }
   .workload-name small {
-    font-size: 9px;
+    font-size: 14px;
   }
   .workload-details {
-    font-size: 9px;
+    font-size: 14px;
   }
   .workload-disclaimer {
-    font-size: 9px;
+    font-size: 14px;
   }
   .workload-person {
     padding-inline: 20px;
@@ -2715,12 +2715,12 @@ small {
     height: 9px;
   }
   .unassigned-note {
-    font-size: 10px;
+    font-size: 14px;
   }
   .workspace-footer {
     align-items: flex-start;
     gap: 15px;
-    font-size: 8px;
+    font-size: 14px;
     margin-top: 25px;
     padding-right: 40px;
   }
@@ -2734,18 +2734,18 @@ small {
     line-height: 1.6;
   }
   .safety {
-    font-size: 8px;
+    font-size: 14px;
     padding-right: 20px;
   }
   .demo-banner {
-    font-size: 8px;
+    font-size: 14px;
     margin-bottom: 22px;
   }
   .demo-banner span {
     line-height: 1.6;
   }
   .demo-banner button {
-    font-size: 9px;
+    font-size: 14px;
     white-space: nowrap;
   }
   .filters {
@@ -2758,7 +2758,7 @@ small {
   }
   .filters select {
     flex: 1;
-    font-size: 10px;
+    font-size: 14px;
   }
   .page-heading {
     align-items: flex-start;
@@ -2769,21 +2769,21 @@ small {
     font-size: 31px;
   }
   .page-heading p {
-    font-size: 11px;
+    font-size: 14px;
   }
   .page-heading .btn {
     padding: 9px 13px;
-    font-size: 11px;
+    font-size: 14px;
   }
   .member-row {
     padding: 18px 16px;
     gap: 9px;
   }
   .member-row .text-btn {
-    font-size: 9px;
+    font-size: 14px;
   }
   .member-row h3 {
-    font-size: 12px;
+    font-size: 14px;
   }
   .member-row .avatar-large {
     width: 38px;
@@ -2804,22 +2804,22 @@ small {
   }
   .update-form input {
     width: 100%;
-    font-size: 11px;
+    font-size: 14px;
   }
   .update-form .btn {
-    font-size: 10px;
+    font-size: 14px;
     padding: 8px 12px;
   }
   .activity-row p {
-    font-size: 11px;
+    font-size: 14px;
   }
   .activity-row .avatar {
     width: 29px;
     height: 29px;
-    font-size: 9px;
+    font-size: 14px;
   }
   .activity-row small {
-    font-size: 8px;
+    font-size: 14px;
   }
   .activity-row > svg {
     display: none;
@@ -2848,12 +2848,12 @@ small {
     flex-wrap: wrap;
   }
   .form-grid label {
-    font-size: 11px;
+    font-size: 14px;
   }
   .form-grid input,
   .form-grid select,
   .form-grid textarea {
-    font-size: 16px;
+    font-size: 18px;
   }
   .notification-popover {
     right: -35px;
@@ -2877,7 +2877,7 @@ small {
     display: none;
   }
   .landing-nav nav > a {
-    font-size: 11px;
+    font-size: 14px;
   }
   .landing-hero {
     padding: 0 22px;
@@ -2892,11 +2892,11 @@ small {
     font-size: 46px;
   }
   .landing-copy > p {
-    font-size: 13px;
+    font-size: 15px;
     max-width: 320px;
   }
   .landing-copy .eyebrow {
-    font-size: 7px;
+    font-size: 14px;
     letter-spacing: 1.6px;
   }
   .landing-copy .hero-actions {
@@ -2905,7 +2905,7 @@ small {
   }
   .hero-trust {
     flex-wrap: wrap;
-    font-size: 8px;
+    font-size: 14px;
     margin-top: 25px;
   }
   .hero-art {
@@ -2956,11 +2956,11 @@ small {
     width: 21px;
   }
   .landing-features h3 {
-    font-size: 14px;
+    font-size: 16px;
     margin-bottom: 8px;
   }
   .landing-features p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .landing-bottom {
     padding: 40px 20px;
@@ -2991,10 +2991,10 @@ small {
     width: auto;
   }
   .hero-actions .btn {
-    font-size: 11px;
+    font-size: 14px;
   }
   .toast {
-    font-size: 10px;
+    font-size: 14px;
     bottom: 20px;
   }
 }
@@ -3048,18 +3048,18 @@ small {
   color: #656b70;
 }
 .task-title-cell .title-button {
-  font-size: 12px;
+  font-size: 14px;
 }
 .task-category,
 .due-date,
 .assignee {
-  font-size: 10px;
+  font-size: 14px;
 }
 .task-table-head {
-  font-size: 9px;
+  font-size: 14px;
 }
 .badge {
-  font-size: 9px;
+  font-size: 14px;
 }
 .badge.open {
   color: #4e637e;
@@ -3121,15 +3121,15 @@ small {
 }
 .workload-disclaimer,
 .safety {
-  font-size: 10px;
+  font-size: 14px;
 }
 .workload-name small,
 .workload-details,
 .workload-legend {
-  font-size: 9px;
+  font-size: 14px;
 }
 .panel-heading h2 {
-  font-size: 15px;
+  font-size: 17px;
 }
 .circle-selector small {
   color: #646b71;
@@ -3138,54 +3138,54 @@ small {
   color: #667260;
 }
 .title-button {
-  font-size: 12px;
+  font-size: 14px;
 }
 .appointment-info .title-button {
-  font-size: 12px;
+  font-size: 14px;
 }
 .stats-grid small {
-  font-size: 11px;
+  font-size: 14px;
 }
 .attention-card p,
 .attention-card button {
-  font-size: 11px;
+  font-size: 14px;
 }
 .attention-label {
-  font-size: 9px;
+  font-size: 14px;
 }
 .appointment-info > p,
 .appointment-info p.location {
-  font-size: 10px;
+  font-size: 14px;
 }
 .summary-panel > p {
-  font-size: 11px;
+  font-size: 14px;
 }
 @media (max-width: 550px) {
   .safety,
   .workload-disclaimer {
-    font-size: 10px;
+    font-size: 14px;
   }
   .stats-grid small {
-    font-size: 11px;
+    font-size: 14px;
   }
   .task-row .badge {
-    font-size: 9px;
+    font-size: 14px;
   }
   .task-title-cell .title-button {
-    font-size: 12px;
+    font-size: 14px;
   }
 }
 
 /* UI foundations: readable content, comfortable controls, and responsive responsibilities. */
 body {
-  font-size: 16px;
+  font-size: 18px;
 }
 .btn {
-  font-size: 14px;
+  font-size: 16px;
   min-height: 44px;
 }
 .text-btn {
-  font-size: 14px;
+  font-size: 16px;
   min-height: 44px;
 }
 .icon-btn {
@@ -3195,7 +3195,7 @@ body {
 .form-grid label,
 .invite-panel label,
 .update-form label {
-  font-size: 14px;
+  font-size: 16px;
 }
 .form-grid input,
 .form-grid select,
@@ -3204,7 +3204,7 @@ body {
 .filters select,
 .invite-panel input,
 .update-form input {
-  font-size: 16px;
+  font-size: 18px;
   min-height: 44px;
 }
 .form-grid label input[type='checkbox'] {
@@ -3235,7 +3235,7 @@ body {
 .activity-row span,
 .task-details,
 .summary-panel > p {
-  font-size: 14px;
+  font-size: 16px;
 }
 .safety,
 .workload-disclaimer,
@@ -3254,28 +3254,28 @@ body {
 .breadcrumbs,
 .topbar-date,
 .circle-people > span {
-  font-size: 12px;
+  font-size: 14px;
 }
 .nav-item,
 .sidebar-user strong {
-  font-size: 14px;
+  font-size: 16px;
 }
 .sidebar-user small,
 .circle-selector small,
 .nav-caption {
-  font-size: 11px;
+  font-size: 14px;
 }
 .sidebar-user strong {
   overflow-wrap: anywhere;
 }
 .circle-selector small {
-  font-size: 10px;
+  font-size: 14px;
   letter-spacing: 0.7px;
   white-space: nowrap;
 }
 .task-title-cell .title-button,
 .appointment-info .title-button {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.5;
 }
 .task-category,
@@ -3286,13 +3286,13 @@ body {
 .ride-ready,
 .ride-needed,
 .claim-button {
-  font-size: 13px;
+  font-size: 15px;
 }
 .badge,
 .task-row .badge,
 .task-table-head,
 .attention-label {
-  font-size: 12px;
+  font-size: 14px;
 }
 .stats-grid small,
 .attention-card p,
@@ -3302,10 +3302,10 @@ body {
 .completion-row strong,
 .form-error,
 .form-success {
-  font-size: 14px;
+  font-size: 16px;
 }
 .attention-card h3 {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.45;
 }
 .attention-card button,
@@ -3372,7 +3372,7 @@ body {
   align-items: center;
   gap: 6px;
   color: #754238;
-  font-size: 14px;
+  font-size: 16px;
   border-radius: 6px;
 }
 .password-toggle:hover {
@@ -3401,7 +3401,7 @@ body {
 .filters > label {
   display: grid;
   gap: 8px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .floating-add {
   width: 52px;
@@ -3434,7 +3434,7 @@ body {
     grid-row: 2;
     margin-left: 0;
     justify-content: flex-start;
-    font-size: 13px;
+    font-size: 15px;
   }
   .task-row .badge {
     grid-column: 1 / 3;
@@ -3447,7 +3447,7 @@ body {
     grid-row: 1;
   }
   .task-row .title-button {
-    font-size: 16px;
+    font-size: 18px;
   }
   .attention-grid {
     grid-template-columns: 1fr;
@@ -3497,7 +3497,7 @@ body {
   .stats-grid small,
   .attention-card p,
   .attention-card button {
-    font-size: 14px;
+    font-size: 16px;
   }
   .modal {
     padding: 20px;
@@ -3519,4 +3519,181 @@ body {
   .notification-popover {
     width: min(340px, calc(100vw - 32px));
   }
+}
+
+/* Readable task history and member profiles, with a small, consistent type scale. */
+body {
+  line-height: 1.55;
+}
+.task-row .title-button,
+.appointment-title {
+  font-size: 18px;
+}
+.task-row {
+  grid-template-columns: minmax(0, 1fr) 150px 115px 115px 44px;
+}
+.task-category,
+.due-date,
+.badge,
+.count,
+.safety,
+.eyebrow {
+  font-size: 14px;
+}
+.completion-history {
+  border-top: 1px solid #e7e7e2;
+  padding-top: 24px;
+  margin-top: 28px;
+}
+.completion-history > p,
+.muted {
+  color: #656b70;
+}
+.completion-entry {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #e7e7e2;
+  border-radius: 12px;
+  background: #fafbf8;
+}
+.completion-entry p {
+  margin-bottom: 12px;
+}
+.completion-entry label,
+.attachment-control label {
+  display: grid;
+  gap: 8px;
+  font-size: 16px;
+}
+.completion-entry textarea {
+  width: 100%;
+  min-height: 110px;
+  font-size: 16px;
+  padding: 12px;
+  border: 1px solid #d6dad5;
+  border-radius: 8px;
+  resize: vertical;
+  background: white;
+}
+.completion-entry form .btn {
+  margin-top: 10px;
+}
+.completion-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.file-list {
+  list-style: none;
+  padding: 0;
+  margin-block: 16px;
+}
+.file-list li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin-block: 10px;
+}
+.file-list a {
+  color: #964639;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.file-list span {
+  white-space: nowrap;
+  font-size: 14px;
+}
+.attachment-control {
+  margin-block: 20px;
+}
+.attachment-control input {
+  max-width: 100%;
+  font-size: 16px;
+}
+.attachment-control small {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.reopen-button {
+  width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+.member-profile-button {
+  margin-left: auto;
+  gap: 8px;
+}
+.member-row {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.member-profile-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.profile-tabs {
+  display: flex;
+  gap: 12px;
+  margin-block: 20px;
+}
+.profile-task {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  text-align: left;
+  padding: 16px;
+  border: 1px solid #e0e4dc;
+  border-radius: 10px;
+  margin-top: 12px;
+  background: #fafbf8;
+  overflow-wrap: anywhere;
+}
+.profile-task:hover {
+  border-color: #ae5143;
+}
+.profile-task strong {
+  font-size: 18px;
+}
+.profile-task span {
+  color: #656b70;
+  font-size: 16px;
+}
+@media (max-width: 1100px) {
+  .task-row {
+    grid-template-columns: minmax(0, 1fr) 100px 44px;
+  }
+}
+@media (max-width: 550px) {
+  .member-row .member-profile-button {
+    margin-left: 0;
+  }
+  .completion-entry {
+    padding: 14px;
+  }
+  .profile-tabs .btn {
+    flex: 1;
+  }
+  .page-heading h1 {
+    font-size: 30px;
+  }
+  .task-row .title-button {
+    font-size: 18px;
+  }
+}
+
+.task-details-disclosure > summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  padding-block: 12px;
+  color: #754238;
+}
+.task-details-disclosure[open] > summary {
+  margin-bottom: 12px;
+}
+
+.task-details-disclosure:not([open]) ~ .completion-history {
+  margin-top: 12px;
+  padding-top: 16px;
 }

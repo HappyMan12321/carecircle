@@ -181,3 +181,27 @@ it('fallback reports facts separately and never mutates inputs', () => {
   expect(s.source).toBe('deterministic');
   expect(JSON.stringify(tasks)).toBe(before);
 });
+
+it('excludes undone completions from workload and daily summaries', () => {
+  const completions = [
+    {
+      task_id: task().id,
+      completed_by: uid,
+      completed_at: now.toISOString(),
+      occurrence_due_at: task().due_at,
+      undone_at: now.toISOString(),
+    },
+  ];
+  expect(
+    workload(
+      [task()],
+      [],
+      [{ user_id: uid, role: 'owner', profiles: { display_name: 'Test' } }],
+      completions,
+      now,
+    ).members[0].completed,
+  ).toBe(0);
+  expect(fallbackSummary([task()], [], completions, now).facts).toContain(
+    '0 responsibilities completed today',
+  );
+});

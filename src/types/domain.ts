@@ -59,6 +59,9 @@ export type Notification = {
   created_at: string;
 };
 export type Completion = {
+  id?: string;
+  notes?: string;
+  undone_at?: string | null;
   task_id: string;
   completed_by: string;
   completed_at: string;

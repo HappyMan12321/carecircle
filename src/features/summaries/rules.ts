@@ -16,6 +16,7 @@ export function detectGaps(
   completions: Completion[] = [],
   now = new Date(),
 ): Gap[] {
+  completions = completions.filter((c) => !c.undone_at);
   const gaps: Gap[] = [];
   for (const t of tasks.filter(active)) {
     const add = (kind: Gap['kind'], detail: string, severity: Gap['severity'] = 'attention') =>
@@ -75,6 +76,7 @@ export function workload(
   completions: Completion[],
   now = new Date(),
 ) {
+  completions = completions.filter((c) => !c.undone_at);
   const { start, end } = weekBounds(now);
   const within = (v: string | null) => !!v && new Date(v) >= start && new Date(v) < end;
   const weekTasks = tasks.filter(
@@ -105,6 +107,7 @@ export function fallbackSummary(
   completions: Completion[],
   now = new Date(),
 ) {
+  completions = completions.filter((c) => !c.undone_at);
   const gaps = detectGaps(tasks, appointments, completions, now);
   const today = now.toISOString().slice(0, 10);
   const done = completions.filter((c) => c.completed_at.startsWith(today)).length;

@@ -21,6 +21,11 @@ beforeAll(async () => {
     `create role authenticated;create role anon;create schema auth;create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}'::jsonb,email_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth,public to authenticated,anon;grant execute on function auth.uid() to authenticated,anon;`,
   );
   await db.exec(readFileSync('supabase/migrations/202610180001_core.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/202610190001_completion_notes.sql', 'utf8'));
+  await db.exec(
+    `create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated;grant select,insert on storage.objects to authenticated;`,
+  );
+  await db.exec(readFileSync('supabase/migrations/202610190002_task_files.sql', 'utf8'));
   await db.query(
     'insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now()),($3,$4,now()),($5,$6,now())',
     [owner, 'owner@example.test', member, 'member@example.test', outsider, 'other@example.test'],
@@ -260,6 +265,91 @@ describe('actual PostgreSQL migration and authorization', () => {
         appointment,
       ]),
     ).rejects.toThrow();
+  });
+  it('saves completion notes for owner/assignee and hides private files from outsiders', async () => {
+    const t = (
+      await as<{ id: string }>(
+        member,
+        "insert into public.tasks(circle_id,title,created_by,assigned_to) values($1,'Receipt task',$2,$2) returning id",
+        [circle, member],
+      )
+    ).rows[0].id;
+    await as(member, "update public.tasks set status='completed' where id=$1", [t]);
+    const c = (
+      await as<{ id: string }>(
+        member,
+        'select id from public.task_completion_records where task_id=$1',
+        [t],
+      )
+    ).rows[0].id;
+    await as(member, "select public.set_completion_notes($1,'Bought groceries')", [c]);
+    expect(
+      (await as(owner, 'select notes from public.task_completion_records where id=$1', [c])).rows[0]
+        .notes,
+    ).toBe('Bought groceries');
+    await expect(
+      as(outsider, "select public.set_completion_notes($1,'intrusion')", [c]),
+    ).rejects.toThrow();
+    const object = `${circle}/${t}/${c}/test_receipt.pdf`;
+    await as(member, "insert into storage.objects(bucket_id,name) values('task-files',$1)", [
+      object,
+    ]);
+    expect((await as(owner, 'select * from storage.objects')).rows.length).toBe(1);
+    expect((await as(outsider, 'select * from storage.objects')).rows.length).toBe(0);
+    await expect(
+      as(outsider, "insert into storage.objects(bucket_id,name) values('task-files',$1)", [object]),
+    ).rejects.toThrow();
+    await as(member, 'select public.undo_task_completion($1)', [c]);
+    expect(
+      (await as(member, 'select status,completed_at from public.tasks where id=$1', [t])).rows[0],
+    ).toMatchObject({ status: 'open', completed_at: null });
+    expect(
+      (
+        await as(member, 'select notes,undone_at from public.task_completion_records where id=$1', [
+          c,
+        ])
+      ).rows[0],
+    ).toMatchObject({ notes: 'Bought groceries', undone_at: expect.anything() });
+    await expect(as(member, 'select public.undo_task_completion($1)', [c])).rejects.toThrow();
+    await as(member, "update public.tasks set status='completed' where id=$1", [t]);
+    await as(member, "update public.tasks set status='open' where id=$1", [t]);
+    expect(
+      (
+        await as(
+          member,
+          'select * from public.task_completion_records where task_id=$1 and undone_at is null',
+          [t],
+        )
+      ).rows,
+    ).toHaveLength(0);
+  });
+  it('undoes only the latest unchanged recurring completion and restores its original due date', async () => {
+    const t = (
+      await as<{ id: string }>(
+        member,
+        "insert into public.tasks(circle_id,title,created_by,assigned_to,due_at,recurrence) values($1,'Daily walk',$2,$2,'2026-10-19T12:00:00Z','daily') returning id",
+        [circle, member],
+      )
+    ).rows[0].id;
+    await as(member, "update public.tasks set status='completed' where id=$1", [t]);
+    const c = (
+      await as<{ id: string }>(
+        member,
+        'select id from public.task_completion_records where task_id=$1',
+        [t],
+      )
+    ).rows[0].id;
+    await expect(as(outsider, 'select public.undo_task_completion($1)', [c])).rejects.toThrow();
+    await as(member, 'select public.undo_task_completion($1)', [c]);
+    expect(
+      new Date(
+        (await as<{ due_at: string }>(member, 'select due_at from public.tasks where id=$1', [t]))
+          .rows[0].due_at,
+      ).toISOString(),
+    ).toBe('2026-10-19T12:00:00.000Z');
+    await as(member, "update public.tasks set status='completed' where id=$1", [t]);
+    await as(member, "update public.tasks set title='Changed walk' where id=$1", [t]);
+    await expect(as(member, 'select public.undo_task_completion($1)', [c])).rejects.toThrow();
   });
   it('keeps activity and completion history immutable', async () => {
     expect(

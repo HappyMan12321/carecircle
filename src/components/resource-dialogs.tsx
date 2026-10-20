@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Task, Appointment, CircleData } from '@/types/domain';
 import { Modal, formatDate, type Mutation } from '@/components/ui/primitives';
+import { CompletionHistory } from '@/components/tasks/completion-history';
 import { TaskForm } from '@/components/tasks/task-form';
 import { AppointmentForm } from '@/components/appointments/appointment-form';
 import { canEditTask } from '@/features/auth/permissions';
@@ -10,6 +11,7 @@ export function ResourceDialogs({
   userId,
   mutate,
   pending,
+  demo,
   taskModal,
   setTaskModal,
   appointmentModal,
@@ -19,6 +21,7 @@ export function ResourceDialogs({
   userId: string;
   mutate: Mutation;
   pending: boolean;
+  demo: boolean;
   taskModal: Task | 'new' | null;
   setTaskModal: (v: Task | 'new' | null) => void;
   appointmentModal: Appointment | 'new' | null;
@@ -53,62 +56,72 @@ export function ResourceDialogs({
           {pending && <p role="status">Saving your change…</p>}
           {taskModal === 'new' || canEditTask(data.role, userId, taskModal) ? (
             <>
-              <TaskForm
-                members={data.members}
-                userId={userId}
-                owner={data.role === 'owner'}
-                task={taskModal === 'new' ? undefined : taskModal}
-                onCancel={() => setTaskModal(null)}
-                onSubmit={async (input) => {
-                  await mutate(
-                    taskModal === 'new' ? 'tasks' : `tasks/${taskModal.id}`,
-                    taskModal === 'new' ? 'POST' : 'PATCH',
-                    input,
-                  );
-                  setTaskModal(null);
-                }}
-              />
-              {taskModal !== 'new' && (
-                <div className="detail-actions">
-                  {!taskModal.acknowledged_at && taskModal.assigned_to === userId && (
-                    <button
-                      className="btn secondary"
-                      disabled={pending}
-                      onClick={() =>
-                        void act(`tasks/${taskModal.id}`, 'PATCH', {
-                          acknowledged: true,
-                        })
-                      }
-                    >
-                      Acknowledge responsibility
-                    </button>
-                  )}
-                  <button
-                    className="text-btn"
-                    disabled={pending}
-                    onClick={() =>
-                      void act(`tasks/${taskModal.id}`, 'PATCH', {
-                        status: 'needs_help',
-                        help_requested: true,
-                      })
-                    }
-                  >
-                    Request a hand
-                  </button>
-                  {data.role === 'owner' && (
-                    <button
-                      className="text-btn danger"
-                      disabled={pending}
-                      onClick={() => {
-                        if (confirm('Delete this task and its completion history?'))
-                          void act(`tasks/${taskModal.id}`, 'DELETE');
-                      }}
-                    >
-                      Delete task
-                    </button>
-                  )}
-                </div>
-              )}
+              <details
+                className="task-details-disclosure"
+                open={taskModal === 'new' || taskModal.status !== 'completed'}
+              >
+                <summary>Task details</summary>
+                <TaskForm
+                  members={data.members}
+                  userId={userId}
+                  owner={data.role === 'owner'}
+                  task={taskModal === 'new' ? undefined : taskModal}
+                  onCancel={() => setTaskModal(null)}
+                  onSubmit={async (input) => {
+                    await mutate(
+                      taskModal === 'new' ? 'tasks' : `tasks/${taskModal.id}`,
+                      taskModal === 'new' ? 'POST' : 'PATCH',
+                      input,
+                    );
+                    setTaskModal(null);
+                  }}
+                />
+                {taskModal !== 'new' && (
+                  <div className="detail-actions">
+                    {taskModal.status !== 'completed' &&
+                      !taskModal.acknowledged_at &&
+                      taskModal.assigned_to === userId && (
+                        <button
+                          className="btn secondary"
+                          disabled={pending}
+                          onClick={() =>
+                            void act(`tasks/${taskModal.id}`, 'PATCH', {
+                              acknowledged: true,
+                            })
+                          }
+                        >
+                          Acknowledge responsibility
+                        </button>
+                      )}
+                    {taskModal.status !== 'completed' && (
+                      <button
+                        className="text-btn"
+                        disabled={pending}
+                        onClick={() =>
+                          void act(`tasks/${taskModal.id}`, 'PATCH', {
+                            status: 'needs_help',
+                            help_requested: true,
+                          })
+                        }
+                      >
+                        Request a hand
+                      </button>
+                    )}
+                    {data.role === 'owner' && (
+                      <button
+                        className="text-btn danger"
+                        disabled={pending}
+                        onClick={() => {
+                          if (confirm('Delete this task and its completion history?'))
+                            void act(`tasks/${taskModal.id}`, 'DELETE');
+                        }}
+                      >
+                        Delete task
+                      </button>
+                    )}
+                  </div>
+                )}
+              </details>
             </>
           ) : (
             <div className="task-details">
@@ -131,6 +144,15 @@ export function ResourceDialogs({
                 </button>
               )}
             </div>
+          )}
+          {taskModal !== 'new' && (
+            <CompletionHistory
+              data={data}
+              task={taskModal}
+              editable={canEditTask(data.role, userId, taskModal)}
+              mutate={mutate}
+              demo={demo}
+            />
           )}
         </Modal>
       )}

@@ -7,3 +7,9 @@ Target: Supabase PostgreSQL 17. It relies on Supabase `auth.users`, `auth.uid()`
 Validate locally with `npm run test:integration`: the exact migration executes in real embedded PostgreSQL with Auth identity shims and role switching. Then run the hosted test against staging to verify Auth/PostgREST compatibility. Keep this database test in CI even when cloud test credentials are absent.
 
 Take a backup, review the SQL and test staging before `supabase db push` to production. New changes must use new timestamped migration files. The seed is empty and safe for production; fictional demo records never seed real families.
+
+`202610190001_completion_notes.sql` adds completion notes and a retained undo marker. Notes can be edited by task assignees/owners; undo restores the latest unchanged recurring occurrence and corrects completion counts. Reopening a one-time task also marks its old completions undone. Original completion records and notes remain available in history.
+
+`202610190002_task_files.sql` creates the private `task-files` Storage bucket (4 MB per file; PDF/JPEG/PNG/WebP/plain text) and membership-scoped object policies. Object paths bind circle, task and completion IDs; assignees/owners may upload, current circle members may download. No public files or signed download links are exposed. Downloads go through the authenticated server with attachment/no-store/nosniff headers. The embedded tests use a minimal Storage schema to execute the exact policies; hosted Storage transfer still needs a real-project check.
+
+Apply both new migrations in order, in a transaction, before deploying this feature. The core migration must not be reapplied. Rollback should revert application code and the previous `private.task_guard` definition from the core migration while retaining notes, files and completion history; do not drop data.
