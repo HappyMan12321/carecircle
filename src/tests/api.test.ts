@@ -155,12 +155,10 @@ it('paginates activity by timestamp and id and rejects incomplete cursors', asyn
     eq: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
     or: vi.fn().mockReturnThis(),
-    limit: vi
-      .fn()
-      .mockResolvedValue({
-        data: Array.from({ length: 101 }, (_, i) => ({ id: String(i) })),
-        error: null,
-      }),
+    limit: vi.fn().mockResolvedValue({
+      data: Array.from({ length: 101 }, (_, i) => ({ id: String(i) })),
+      error: null,
+    }),
   };
   auth.from.mockImplementation((table) => (table === 'circle_members' ? member : events));
   const path = ['circles', '20000000-0000-4000-8000-000000000001', 'activity'];
