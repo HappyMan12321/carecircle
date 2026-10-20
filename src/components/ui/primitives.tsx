@@ -1,4 +1,5 @@
 'use client';
+import { useDraft } from '@/components/draft-protection';
 import { CircleHelp, HeartHandshake, X } from 'lucide-react';
 import { useEffect, useRef, useId } from 'react';
 export function Logo({ small = false }: { small?: boolean }) {
@@ -50,6 +51,10 @@ export function Modal({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  const draft = useDraft();
+  const close = () => {
+    if (draft.discard()) onClose();
+  };
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -63,14 +68,17 @@ export function Modal({
       ref={ref}
       className="modal"
       aria-labelledby={titleId}
-      onCancel={onClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) close();
       }}
     >
       <header>
         <h2 id={titleId}>{title}</h2>
-        <button className="icon-btn" onClick={onClose} aria-label="Close dialog">
+        <button className="icon-btn" onClick={close} aria-label="Close dialog">
           <X size={20} />
         </button>
       </header>

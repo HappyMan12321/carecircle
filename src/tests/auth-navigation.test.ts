@@ -5,6 +5,7 @@ import { authSchema } from '@/lib/validation/schemas';
 
 const mocks = vi.hoisted(() => ({
   signUp: vi.fn(),
+  resend: vi.fn(),
   signInWithPassword: vi.fn(),
   verifyOtp: vi.fn(),
   exchangeCodeForSession: vi.fn(),
@@ -175,4 +176,21 @@ it('preserves private calendar dates while rejecting extra external navigation p
   const calendar = '/circles/20000000-0000-4000-8000-000000000001/calendar?date=2026-10-20';
   expect(authDestination(calendar)).toBe(calendar);
   expect(authDestination(calendar + '&next=https://evil.example')).toBe('/dashboard');
+});
+
+it('resends confirmation through the fixed app callback and rejects unexpected fields', async () => {
+  mocks.resend.mockResolvedValue({ error: null });
+  await authService('resend', { email: 'fictional@example.com' }, 'https://carecircle.example');
+  expect(mocks.resend).toHaveBeenCalledWith({
+    type: 'signup',
+    email: 'fictional@example.com',
+    options: { emailRedirectTo: 'https://carecircle.example/auth/callback' },
+  });
+  await expect(
+    authService(
+      'resend',
+      { email: 'fictional@example.com', redirect: 'https://evil.example' },
+      'https://carecircle.example',
+    ),
+  ).rejects.toThrow();
 });

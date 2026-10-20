@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { Car, MapPin, Plus, ArrowUpRight, Check, CalendarDays } from 'lucide-react';
 import type { Appointment, CircleData } from '@/types/domain';
 import { Avatar, Empty, formatDate, type Mutation } from '@/components/ui/primitives';
@@ -22,13 +23,20 @@ export function AppointmentList({
   onFilter?: (filter: string) => void;
   pending?: boolean;
 }) {
+  const [period, setPeriod] = useState('upcoming');
   const rides = new Set(
     detectGaps([], data.appointments)
       .filter((g) => g.kind === 'transportation')
       .map((g) => g.resourceId),
   );
   const appointments = data.appointments
-    .filter((a) => !compact || new Date(a.starts_at) >= new Date())
+    .filter((a) =>
+      compact || filter === 'rides' || period === 'upcoming'
+        ? new Date(a.starts_at) >= new Date()
+        : period === 'past'
+          ? new Date(a.starts_at) < new Date()
+          : true,
+    )
     .filter((a) => filter !== 'rides' || rides.has(a.id))
     .slice(0, compact ? 2 : undefined);
   return (
@@ -53,6 +61,20 @@ export function AppointmentList({
       </div>
       {!compact && (
         <div className="filters">
+          {filter !== 'rides' && (
+            <label>
+              When
+              <select
+                aria-label="Appointment period"
+                value={period}
+                onChange={(e) => setPeriod(e.target.value)}
+              >
+                <option value="upcoming">Upcoming</option>
+                <option value="past">Past</option>
+                <option value="all">All dates</option>
+              </select>
+            </label>
+          )}
           <label>
             Show appointments
             <select
@@ -135,7 +157,13 @@ export function AppointmentList({
         })}
         {!appointments.length && (
           <Empty
-            title={filter === 'rides' ? 'All rides are covered' : 'Nothing on the calendar'}
+            title={
+              filter === 'rides'
+                ? 'All rides are covered'
+                : period === 'past'
+                  ? 'No past appointments'
+                  : 'No upcoming appointments'
+            }
             detail={
               filter === 'rides'
                 ? 'No upcoming appointments need an unassigned ride in the next 7 days.'

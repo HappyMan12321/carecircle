@@ -47,13 +47,13 @@ export function TaskList({
       <div className="panel-heading">
         <div>
           <h2>
-            {compact ? 'Today' : 'Circle tasks'}
+            {compact ? 'My tasks today' : 'Circle tasks'}
             <span className="count">{tasks.length}</span>
           </h2>
           {compact && <p>A little teamwork goes a long way.</p>}
         </div>
-        <button className="text-btn" onClick={onNew}>
-          <Plus size={16} /> Add task
+        <button className={`text-btn ${compact ? '' : 'task-panel-add'}`} onClick={onNew}>
+          <Plus size={16} /> {compact ? 'Add task' : 'New task'}
         </button>
       </div>
       {!compact && (
@@ -119,6 +119,9 @@ export function TaskList({
                 <div>
                   <button className="title-button" onClick={() => onEdit(t)}>
                     {t.title}
+                    {t.priority === 'high' && (
+                      <span className="priority-label"> · High priority</span>
+                    )}
                   </button>
                   <span className="task-category">
                     {t.category}
@@ -144,7 +147,12 @@ export function TaskList({
               </div>
               <span className={`due-date ${overdue(t) ? 'overdue' : ''}`}>
                 <Clock size={13} />
-                {formatDate(t.due_at)}
+                {formatDate(t.due_at, {
+                  month: 'short',
+                  day: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })}
               </span>
               <span className={`badge ${t.status}`}>
                 {t.status === 'needs_help' && <Hand size={11} />} {statusLabel(t.status)}

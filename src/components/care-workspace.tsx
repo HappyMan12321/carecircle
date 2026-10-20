@@ -17,6 +17,7 @@ import { WorkspaceSidebar } from './workspace-sidebar';
 import { WorkspaceTopbar } from './workspace-topbar';
 import { ResourceDialogs } from './resource-dialogs';
 import { SettingsPanel } from './settings-panel';
+import { useDraft } from '@/components/draft-protection';
 import { taskFilter } from '@/features/circles/filters';
 export function CareWorkspace({
   initialView = 'overview',
@@ -36,6 +37,7 @@ export function CareWorkspace({
   demo?: boolean;
 }) {
   const router = useRouter();
+  const draft = useDraft();
   const [mobile, setMobile] = useState(false),
     [taskModal, setTaskModal] = useState<Task | 'new' | null>(null),
     [appointmentModal, setAppointmentModal] = useState<Appointment | 'new' | null>(null);
@@ -50,6 +52,11 @@ export function CareWorkspace({
     }
   };
   function navigate(next: string, filter?: string) {
+    if (next === view && !filter) {
+      setMobile(false);
+      return;
+    }
+    if (!draft.discard()) return;
     setMobile(false);
     if (demo)
       router.push(`/demo?view=${next}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`);
@@ -122,6 +129,19 @@ export function CareWorkspace({
               </Link>
             </div>
           )}
+          {!loading && data && (
+            <div className={`freshness-bar ${state.refreshError ? 'is-stale' : ''}`}>
+              <span role={state.refreshError ? 'alert' : undefined}>
+                {state.refreshError ||
+                  (state.updatedAt
+                    ? `Updated ${new Date(state.updatedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · Checks every 30 seconds`
+                    : 'Checking for updates…')}
+              </span>
+              <button className="text-btn" disabled={pending} onClick={() => void state.load()}>
+                Refresh
+              </button>
+            </div>
+          )}
           {error && (
             <div className="alert error" role="alert">
               <p>{error}</p>
@@ -165,16 +185,16 @@ export function CareWorkspace({
                     <div className="eyebrow">{data.circle.name}</div>
                     <h1>
                       {view === 'tasks'
-                        ? 'A plan for the everyday.'
+                        ? 'Tasks'
                         : view === 'appointments'
-                          ? 'Every visit, a little easier.'
+                          ? 'Appointments'
                           : view === 'calendar'
-                            ? 'Your circle, day by day.'
+                            ? 'Calendar'
                             : view === 'members'
-                              ? 'Your people. Your circle.'
+                              ? 'Members & invitations'
                               : view === 'activity'
-                                ? 'Keeping everyone in the loop.'
-                                : 'Make yourself at home.'}
+                                ? 'Activity'
+                                : 'Settings'}
                     </h1>
                     <p>
                       {view === 'tasks'
@@ -262,7 +282,14 @@ export function CareWorkspace({
                   onTask={setTaskModal}
                 />
               )}
-              {view === 'activity' && <ActivityFeed data={data} mutate={mutate} />}
+              {view === 'activity' && (
+                <ActivityFeed
+                  data={data}
+                  mutate={mutate}
+                  onTask={setTaskModal}
+                  onAppointment={setAppointmentModal}
+                />
+              )}
               {view === 'settings' && (
                 <SettingsPanel
                   data={data}
@@ -308,7 +335,11 @@ export function CareWorkspace({
         }
         demo={demo}
         setTaskModal={setTaskModal}
-        appointmentModal={appointmentModal}
+        appointmentModal={
+          appointmentModal && appointmentModal !== 'new'
+            ? data?.appointments.find((a) => a.id === appointmentModal.id) || appointmentModal
+            : appointmentModal
+        }
         setAppointmentModal={setAppointmentModal}
       />
     </div>

@@ -1,4 +1,4 @@
-# Verification — October 19, 2026
+# Verification — October 20, 2026
 
 Verified locally with Node 24 and npm. Browser checks for this UI batch use an isolated development server at http://localhost:3001; the optimized production build is checked separately; `/demo` is explicitly fictional and stores changes only in the current browser.
 
@@ -7,9 +7,9 @@ Verified locally with Node 24 and npm. Browser checks for this UI batch use an i
 | Prettier formatting                        | Passed                                                                          |
 | ESLint                                     | Passed                                                                          |
 | TypeScript                                 | Passed                                                                          |
-| Vitest unit/API/summary tests              | 41 passed                                                                       |
+| Vitest unit/API/summary tests              | 47 passed                                                                       |
 | PostgreSQL migration/RLS integration tests | 22 passed                                                                       |
-| Playwright local UI regression suite       | 20 passed; opt-in hosted suite not run                                          |
+| Playwright local UI regression suite       | 26 passed; opt-in hosted suite not run                                          |
 | Optimized Next.js production build         | Passed                                                                          |
 | Production dependency audit                | Zero known vulnerabilities                                                      |
 | Development dependency audit               | Five high advisory entries in the lint glob chain; no compatible patch reported |
@@ -46,3 +46,14 @@ The two forward migrations (`202610190001`, `202610190002`) were applied togethe
 The public landing/auth/recovery/invitation/404 pages and every shared workspace section (overview, tasks, appointments, calendar, members, activity and settings) were exercised at six widths: 320, 390, 768, 1024, 1440 and 1920 px. All 84 page/width combinations fit horizontally; visible avatars remain square with centered initials. Additional browser checks verify consistent wide task columns, sidebar offsets, usable actions/draft retention during resizing, date reload/back behavior, completion filters, event details, and calendar updates after task completion. The new-circle and authentication callback/failure variants were reviewed from their implementations; private family records were not used for this review. No new accounts/emails/real task changes were made.
 
 Local results: 41 unit/API checks, 22 PostgreSQL/RLS checks, 20 browser checks, eight release-script checks, lint/types/format and production build. Calendar requires no schema migration or broader permissions; it derives events from the existing authorized circle snapshot. It shows actual recorded completions and the next recurring due occurrence, and uses the device’s time zone. Hosted authenticated file transfer remains the previously documented manual check.
+
+## Everyday usability update — October 20, 2026
+
+- Workspace and notification refresh on focus/reconnect and every 30 seconds while visible; stale refresh responses are discarded. Visible snapshot time, manual refresh and failure feedback.
+- Readable task/appointment summaries with explicit edit actions; task and appointment edits send their expected timestamp and use a conditional database update to reject stale/concurrent overwrites.
+- Unsaved form changes warn before dialog close/cancel, app navigation links and page unload; changes are retained when discard is declined. This is a warning system, not draft synchronization or durable draft storage. Browser behavior on session termination/history traversal still warrants manual coverage.
+- Persistent invitation metadata list. Tokens are never recoverable from stored hashes: replacement creates a new link then removes the older invitation, and partial failure is reported. Demo invitations are fictional, tab-local and grant no access.
+- Agenda first on narrower content panels, direct date selection, upcoming/past appointments, natural-language linked activity with cursor pagination, local week boundaries and viewer-zone daily summaries.
+- Registration confirmation/resend guidance, session-gated new-password form, privacy/help page and clearly scoped current-circle export (not binary files or full history).
+- Six new browser workflows exercise draft warnings, cross-tab refresh/stale edits, invitation replacement/revocation, phone agenda order, past visits and registration/recovery. No real email is sent. Refresh scheduling and server conflict checks have separate unit/API coverage.
+- Not enabled: email/SMS/push reminders, account deletion, projected future recurring occurrences. Full accessibility, long-running multi-family testing and large-history snapshot pagination remain follow-up work.

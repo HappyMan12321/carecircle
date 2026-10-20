@@ -13,7 +13,7 @@ vi.mock('@/lib/database/server', () => ({
     return { db: auth, user };
   },
 }));
-import { GET, POST } from '@/app/api/[...path]/route';
+import { GET, POST, PATCH } from '@/app/api/[...path]/route';
 import {
   GET as fileGet,
   POST as filePost,
@@ -95,4 +95,92 @@ it('attachment endpoints require sign-in and reject foreign-origin uploads', asy
     ).status,
   ).toBe(403);
   expect(auth.getUser).not.toHaveBeenCalled();
+});
+
+for (const raced of [false, true])
+  it(`rejects a ${raced ? 'concurrent' : 'stale'} task edit without overwriting it`, async () => {
+    auth.getUser.mockResolvedValue({ data: { user: { id: 'owner' } } });
+    const current = '2026-10-20T10:00:00.000Z';
+    const member = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: { role: 'owner' }, error: null }),
+    };
+    const task = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      update: vi.fn().mockReturnThis(),
+      maybeSingle: vi
+        .fn()
+        .mockResolvedValueOnce({
+          data: { id: '30000000-0000-4000-8000-000000000001', updated_at: current },
+          error: null,
+        })
+        .mockResolvedValueOnce({ data: null, error: null }),
+    };
+    auth.from.mockImplementation((table) => (table === 'circle_members' ? member : task));
+    const r = await PATCH(
+      new NextRequest('http://localhost/api/circles/tasks', {
+        method: 'PATCH',
+        body: JSON.stringify({
+          title: 'Review change',
+          expected_updated_at: raced ? current : '2026-10-19T10:00:00.000Z',
+        }),
+      }),
+      {
+        params: Promise.resolve({
+          path: [
+            'circles',
+            '20000000-0000-4000-8000-000000000001',
+            'tasks',
+            '30000000-0000-4000-8000-000000000001',
+          ],
+        }),
+      },
+    );
+    expect(r.status).toBe(409);
+    if (raced) expect(task.eq).toHaveBeenCalledWith('updated_at', current);
+    else expect(task.update).not.toHaveBeenCalled();
+  });
+
+it('paginates activity by timestamp and id and rejects incomplete cursors', async () => {
+  auth.getUser.mockResolvedValue({ data: { user: { id: 'owner' } } });
+  const member = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    maybeSingle: vi.fn().mockResolvedValue({ data: { role: 'owner' }, error: null }),
+  };
+  const events = {
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    order: vi.fn().mockReturnThis(),
+    or: vi.fn().mockReturnThis(),
+    limit: vi.fn().mockResolvedValue({
+      data: Array.from({ length: 101 }, (_, i) => ({ id: String(i) })),
+      error: null,
+    }),
+  };
+  auth.from.mockImplementation((table) => (table === 'circle_members' ? member : events));
+  const path = ['circles', '20000000-0000-4000-8000-000000000001', 'activity'];
+  const before = '2026-10-20T10:00:00.000Z',
+    id = '30000000-0000-4000-8000-000000000001';
+  const r = await GET(
+    new NextRequest(
+      `http://localhost/api/activity?before=${encodeURIComponent(before)}&before_id=${id}`,
+    ),
+    { params: Promise.resolve({ path }) },
+  );
+  const payload = await r.json();
+  expect(payload.data.items).toHaveLength(100);
+  expect(payload.data.hasMore).toBe(true);
+  expect(events.or).toHaveBeenCalledWith(
+    `created_at.lt.${before},and(created_at.eq.${before},id.lt.${id})`,
+  );
+  events.limit.mockClear();
+  const invalid = await GET(
+    new NextRequest(`http://localhost/api/activity?before=${encodeURIComponent(before)}`),
+    { params: Promise.resolve({ path }) },
+  );
+  expect(invalid.status).toBe(422);
+  expect(events.limit).not.toHaveBeenCalled();
 });

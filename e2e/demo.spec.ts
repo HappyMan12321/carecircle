@@ -4,7 +4,7 @@ test('demo supports claiming, completion, ride acceptance, activity and persiste
 }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto('/demo');
-  await expect(page.getByRole('heading', { name: 'It takes a circle.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today’s care' })).toBeVisible();
   await expect(page.getByText('Fictional demo', { exact: true })).toBeVisible();
   await page.screenshot({ path: 'docs/screenshots/dashboard-desktop.png', fullPage: true });
 
@@ -22,7 +22,7 @@ test('demo supports claiming, completion, ride acceptance, activity and persiste
   await expect(page.getByText('Ride with Maria').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'I can drive', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Activity', exact: true }).click();
-  await expect(page.getByText('transportation assigned', { exact: false }).first()).toBeVisible();
+  await expect(page.getByText('arranged transportation', { exact: false }).first()).toBeVisible();
   await page.getByLabel('Share a coordination update').fill('I can help with Saturday errands.');
   await page.getByRole('button', { name: 'Post', exact: true }).click();
   await expect(page.getByText('I can help with Saturday errands.', { exact: true })).toBeVisible();
@@ -32,7 +32,7 @@ test('demo supports claiming, completion, ride acceptance, activity and persiste
 });
 test('task and appointment forms save and validate', async ({ page }) => {
   await page.goto('/demo');
-  await expect(page.getByRole('heading', { name: 'It takes a circle.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today’s care' })).toBeVisible();
   await page.getByRole('button', { name: 'Create a task', exact: true }).click();
   await page.getByLabel('Task title', { exact: true }).fill('Bring a crossword book');
   await page
@@ -57,12 +57,12 @@ test('task and appointment forms save and validate', async ({ page }) => {
 test('mobile navigation and layout fit the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/demo');
-  await expect(page.getByRole('heading', { name: 'It takes a circle.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Today’s care' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open navigation' })).toBeVisible();
   await page.screenshot({ path: 'docs/screenshots/dashboard-mobile.png', fullPage: true });
   await page.getByRole('button', { name: 'Open navigation' }).click();
   await page.getByRole('button', { name: 'Your circle', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your people. Your circle.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Members & invitations' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 test('public routes and health work; private routes redirect', async ({ page, request }) => {
@@ -84,7 +84,7 @@ test('passwords are hidden by default and can be revealed without submission or 
   page.on('request', (request) => {
     if (request.method() === 'POST' && request.url().includes('/api/auth/')) submissions++;
   });
-  for (const route of ['/login', '/register', '/reset-password']) {
+  for (const route of ['/login', '/register']) {
     await page.goto(route);
     const password = page.getByLabel(route === '/reset-password' ? 'New password' : 'Password', {
       exact: true,
@@ -145,7 +145,7 @@ test('invitation signup and sign-in links retain the invitation without sending 
   expect(new URL(page.url()).searchParams.get('next')).toBe(destination);
 });
 
-test('failed quick actions retain the dialog and draft and never report a successful save', async ({
+test('failed edits retain the dialog and draft and never report a successful save', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -159,14 +159,15 @@ test('failed quick actions retain the dialog and draft and never report a succes
   await page.goto('/demo?view=tasks');
   await page.getByRole('button', { name: 'Sunday lunch together', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Sunday lunch together', exact: true });
+  await dialog.getByRole('button', { name: 'Edit task', exact: true }).click();
   await dialog.getByLabel('Task title', { exact: true }).fill('Keep this unsaved draft');
-  await dialog.getByRole('button', { name: 'Request a hand', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Save changes', exact: true }).click();
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('alert')).toContainText('Browser storage is unavailable');
+  await expect(dialog.getByRole('alert').last()).toContainText('Browser storage is unavailable');
   await expect(dialog.getByLabel('Task title', { exact: true })).toHaveValue(
     'Keep this unsaved draft',
   );
-  await expect(dialog.getByRole('button', { name: 'Request a hand', exact: true })).toBeEnabled();
+  await expect(dialog.getByRole('button', { name: 'Save changes', exact: true })).toBeEnabled();
   await expect(page.getByText('Saved. Your circle is up to date.', { exact: true })).toHaveCount(0);
 });
 

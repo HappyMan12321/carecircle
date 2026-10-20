@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { Mail, Plus, Shield, LogOut } from 'lucide-react';
-import { api } from '@/lib/api';
+import { Shield, LogOut } from 'lucide-react';
+import { InvitationsPanel } from './invitations-panel';
 import type { CircleData, Task } from '@/types/domain';
 import { Avatar, Modal, formatDate, type Mutation } from '@/components/ui/primitives';
 export function Members({
@@ -26,10 +26,6 @@ export function Members({
   const done = data.completions
     .filter((c) => c.completed_by === selected && !c.undone_at)
     .sort((a, b) => b.completed_at.localeCompare(a.completed_at));
-  const [email, setEmail] = useState(''),
-    [link, setLink] = useState(''),
-    [error, setError] = useState(''),
-    [busy, setBusy] = useState(false);
   return (
     <div className="members-layout">
       <section className="panel">
@@ -76,26 +72,39 @@ export function Members({
               </span>
             </button>
             {(m.user_id === userId || data.role === 'owner') && (
-              <button
-                className="text-btn danger"
-                onClick={() => {
-                  if (
-                    confirm(
-                      m.user_id === userId
-                        ? 'Leave this circle? The only owner cannot leave.'
-                        : 'Remove this member? Their open responsibilities will become unassigned.',
+              <details className="member-actions">
+                <summary>Manage member</summary>
+                <button
+                  disabled={
+                    m.user_id === userId &&
+                    m.role === 'owner' &&
+                    data.members.filter((member) => member.role === 'owner').length === 1
+                  }
+                  className="text-btn danger"
+                  onClick={() => {
+                    if (
+                      confirm(
+                        m.user_id === userId
+                          ? 'Leave this circle? The only owner cannot leave.'
+                          : 'Remove this member? Their open responsibilities will become unassigned.',
+                      )
                     )
-                  )
-                    void mutate(`members/${m.user_id}`, 'DELETE')
-                      .then(() => {
-                        if (!demo) window.location.assign('/dashboard');
-                      })
-                      .catch(() => {});
-                }}
-              >
-                <LogOut size={14} />
-                {m.user_id === userId ? 'Leave' : 'Remove'}
-              </button>
+                      void mutate(`members/${m.user_id}`, 'DELETE')
+                        .then(() => {
+                          if (!demo) window.location.assign('/dashboard');
+                        })
+                        .catch(() => {});
+                  }}
+                >
+                  <LogOut size={14} />
+                  {m.user_id === userId ? 'Leave' : 'Remove'}
+                </button>
+                {m.user_id === userId &&
+                  m.role === 'owner' &&
+                  data.members.filter((member) => member.role === 'owner').length === 1 && (
+                    <small>The only owner cannot leave.</small>
+                  )}
+              </details>
             )}
           </div>
         ))}
@@ -182,105 +191,7 @@ export function Members({
           </div>
         </Modal>
       )}
-      {data.role === 'owner' && (
-        <section className="panel invite-panel">
-          <span className="stat-icon lavender">
-            <Mail size={23} />
-          </span>
-          <h2>Make your circle a little bigger.</h2>
-          <p>Invite someone you trust to share everyday responsibilities.</p>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              setBusy(true);
-              setError('');
-              setLink('');
-              try {
-                if (demo) {
-                  setError(
-                    'This is a fictional demo. Connect Supabase to create secure invitations.',
-                  );
-                  return;
-                }
-                const r = await api<{ url: string }>(
-                  `circles/${data.circle.id}/invitations`,
-                  'POST',
-                  { email },
-                );
-                setLink(r.url);
-              } catch (e) {
-                setError(e instanceof Error ? e.message : 'Unable to invite.');
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            <label>
-              Email address
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="family@example.com"
-              />
-            </label>
-            <button className="btn primary" disabled={busy}>
-              <Plus size={16} />
-              {busy ? 'Creating…' : 'Create invitation'}
-            </button>
-          </form>
-          {link && (
-            <div className="invitation-result">
-              <strong>Share this private link with {email}</strong>
-              <p>Expires in 7 days. They must verify this email address to join.</p>
-              <input
-                aria-label="Secure invitation link"
-                readOnly
-                value={link}
-                onFocus={(e) => e.target.select()}
-              />
-              <button
-                className="text-btn"
-                onClick={() =>
-                  void navigator.clipboard
-                    .writeText(link)
-                    .catch(() => setError('Select and copy the link above.'))
-                }
-              >
-                Copy link
-              </button>
-              <button
-                className="text-btn danger"
-                onClick={async () => {
-                  try {
-                    const items = await api<{ id: string; email: string; status: string }[]>(
-                      `circles/${data.circle.id}/invitations`,
-                    );
-                    const pending = items.find(
-                      (i) => i.email === email.toLowerCase() && i.status === 'pending',
-                    );
-                    if (pending) {
-                      await api(`circles/${data.circle.id}/invitations/${pending.id}`, 'DELETE');
-                      setLink('');
-                    }
-                  } catch (e) {
-                    setError(e instanceof Error ? e.message : 'Unable to revoke.');
-                  }
-                }}
-              >
-                Revoke latest invitation
-              </button>
-            </div>
-          )}
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
-          <small>Only invited people can join. Your circle stays private.</small>
-        </section>
-      )}
+      {data.role === 'owner' && <InvitationsPanel circleId={data.circle.id} demo={demo} />}
     </div>
   );
 }

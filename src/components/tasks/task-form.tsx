@@ -1,4 +1,5 @@
 'use client';
+import { useDraft } from '@/components/draft-protection';
 import { useState } from 'react';
 import type { Member, Task } from '@/types/domain';
 export function localInput(value: string | null) {
@@ -21,11 +22,13 @@ export function TaskForm({
   owner?: boolean;
   userId: string;
 }) {
+  const draft = useDraft();
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   return (
     <form
       className="form-grid"
+      onChange={draft.changed}
       onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -33,6 +36,7 @@ export function TaskForm({
         const f = new FormData(e.currentTarget);
         try {
           await onSubmit({
+            ...(task ? { expected_updated_at: task.updated_at } : {}),
             title: f.get('title'),
             description: f.get('description'),
             assigned_to: f.get('assigned_to') || null,

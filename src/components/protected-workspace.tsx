@@ -25,6 +25,7 @@ export async function ProtectedWorkspace({
     .single();
   return (
     <CareWorkspace
+      key={circleId || 'default'}
       initialView={view}
       initialFilter={filter}
       initialDate={date}

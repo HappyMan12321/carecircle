@@ -110,10 +110,10 @@ describe('responsibility gaps', () => {
   });
 });
 describe('workload', () => {
-  it('uses Monday to exclusive Monday in UTC', () => {
+  it('uses local Monday to exclusive local Monday', () => {
     expect(weekBounds(now)).toEqual({
-      start: new Date('2026-10-12T00:00:00Z'),
-      end: new Date('2026-10-19T00:00:00Z'),
+      start: new Date(2026, 9, 12),
+      end: new Date(2026, 9, 19),
     });
   });
   it('counts persisted completions, open assignments and appointment responsibilities once', () => {
@@ -204,4 +204,37 @@ it('excludes undone completions from workload and daily summaries', () => {
   expect(fallbackSummary([task()], [], completions, now).facts).toContain(
     '0 responsibilities completed today',
   );
+});
+
+it('uses the viewer time zone to count completions near midnight', () => {
+  const result = fallbackSummary(
+    [],
+    [],
+    [
+      {
+        task_id: 'example',
+        completed_by: uid,
+        completed_at: '2026-10-20T01:00:00Z',
+        occurrence_due_at: null,
+      },
+    ],
+    new Date('2026-10-20T06:00:00Z'),
+    'America/Los_Angeles',
+  );
+  expect(result.facts).toContain('1 responsibility completed today');
+  const next = fallbackSummary(
+    [],
+    [],
+    [
+      {
+        task_id: 'example',
+        completed_by: uid,
+        completed_at: '2026-10-20T01:00:00Z',
+        occurrence_due_at: null,
+      },
+    ],
+    new Date('2026-10-20T08:00:00Z'),
+    'America/Los_Angeles',
+  );
+  expect(next.facts).toContain('0 responsibilities completed today');
 });

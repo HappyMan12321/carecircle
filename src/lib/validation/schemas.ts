@@ -41,6 +41,7 @@ export const taskPatchSchema = z
       .optional(),
     help_requested: z.boolean().optional(),
     acknowledged: z.boolean().optional(),
+    expected_updated_at: z.iso.datetime({ offset: true }).optional(),
   })
   .strict();
 export const appointmentSchema = z
@@ -63,7 +64,11 @@ export const appointmentSchema = z
       !['arranged', 'completed'].includes(x.transportation_status) || !!x.transportation_provider,
     { message: 'Choose a transportation provider.', path: ['transportation_provider'] },
   );
-export const appointmentPatchSchema = z.object(appointmentSchema.shape).partial().strict();
+export const appointmentPatchSchema = z
+  .object(appointmentSchema.shape)
+  .partial()
+  .extend({ expected_updated_at: z.iso.datetime({ offset: true }).optional() })
+  .strict();
 export const inviteSchema = z.object({ email: z.email().max(254) }).strict();
 export const authSchema = z
   .object({

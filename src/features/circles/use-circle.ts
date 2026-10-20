@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { autoRefresh } from '@/lib/auto-refresh';
 import { api } from '@/lib/api';
 import type { Circle, CircleData, Task, Appointment } from '@/types/domain';
 import { demoData, DEMO_USER } from './demo';
@@ -15,47 +16,79 @@ export function useCircle(demo: boolean, circleId?: string) {
     [error, setError] = useState(''),
     [feedback, setFeedback] = useState(''),
     [pending, setPending] = useState(false),
-    [loading, setLoading] = useState(true);
+    [loading, setLoading] = useState(true),
+    [updatedAt, setUpdatedAt] = useState<string | null>(null),
+    [refreshError, setRefreshError] = useState('');
+  const loadVersion = useRef(0);
+  const readsInFlight = useRef(0);
   const mutationInFlight = useRef(false);
-  const load = useCallback(async () => {
-    try {
-      setError('');
-      if (demo) {
-        const saved = localStorage.getItem('carecircle-demo-v1');
-        let d: CircleData;
-        try {
-          d = saved ? JSON.parse(saved) : demoData();
-        } catch {
-          d = demoData();
+  const load = useCallback(
+    async (background = false) => {
+      if (background && (readsInFlight.current > 0 || mutationInFlight.current)) return false;
+      readsInFlight.current++;
+      const version = ++loadVersion.current;
+      try {
+        if (!background) setError('');
+        if (demo) {
+          const saved = localStorage.getItem('carecircle-demo-v1');
+          let d: CircleData;
+          try {
+            d = saved ? JSON.parse(saved) : demoData();
+          } catch {
+            d = demoData();
+          }
+          d.completions = d.completions.map((c) => ({
+            ...c,
+            id: c.id || `demo-${c.task_id}-${c.completed_at}`,
+          }));
+          if (version !== loadVersion.current) return false;
+          setData(d);
+          setCircles([d.circle]);
+        } else {
+          const cs = await api<Circle[]>('circles');
+          const cid = circleId || cs[0]?.id;
+          const snapshot = cid ? await api<CircleData>(`circles/${cid}`) : null;
+          if (version !== loadVersion.current) return false;
+          setCircles(cs);
+          setData(snapshot);
         }
-        d.completions = d.completions.map((c) => ({
-          ...c,
-          id: c.id || `demo-${c.task_id}-${c.completed_at}`,
-        }));
-        setData(d);
-        setCircles([d.circle]);
-      } else {
-        const cs = await api<Circle[]>('circles');
-        setCircles(cs);
-        const cid = circleId || cs[0]?.id;
-        if (cid) setData(await api<CircleData>(`circles/${cid}`));
-        else setData(null);
+        setUpdatedAt(new Date().toISOString());
+        setRefreshError('');
+        return true;
+      } catch (e) {
+        if (version !== loadVersion.current) return false;
+        const message = e instanceof Error ? e.message : 'Unable to load your circle.';
+        if (background)
+          setRefreshError('Updates could not be checked. You may be viewing older information.');
+        else setError(message);
+        return false;
+      } finally {
+        readsInFlight.current--;
+        if (version === loadVersion.current) setLoading(false);
       }
-      return true;
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unable to load your circle.');
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  }, [demo, circleId]);
+    },
+    [demo, circleId],
+  );
   useEffect(() => {
     const timer = setTimeout(() => void load(), 0);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      // Invalidate responses from the previous workspace.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      loadVersion.current++;
+    };
   }, [load]);
+  useEffect(
+    () =>
+      autoRefresh(() => {
+        if (!mutationInFlight.current) void load(true);
+      }),
+    [load],
+  );
   const mutate = async (path: string, method: string, body?: unknown) => {
     if (!data) throw new Error('Open a care circle before making changes.');
     if (mutationInFlight.current) throw new Error('Please wait for the current change to finish.');
+    loadVersion.current++; // Discard any snapshot started before this change.
     mutationInFlight.current = true;
     setPending(true);
     try {
@@ -68,13 +101,25 @@ export function useCircle(demo: boolean, circleId?: string) {
           values = (body || {}) as Record<string, unknown>;
         let event = resource === 'tasks' ? 'task_updated' : 'appointment_updated';
         if (resource === 'tasks' && !action && method !== 'DELETE') {
-          if (id) taskPatchSchema.parse(values);
-          else Object.assign(values, taskSchema.parse(values));
+          if (id) {
+            taskPatchSchema.parse(values);
+            const old = d.tasks.find((t) => t.id === id);
+            if (values.expected_updated_at && values.expected_updated_at !== old?.updated_at)
+              throw new Error(
+                'This task changed while you were editing. Reopen it to review the latest details.',
+              );
+            delete values.expected_updated_at;
+          } else Object.assign(values, taskSchema.parse(values));
         }
         if (resource === 'appointments' && !action && method !== 'DELETE') {
           if (id) {
             appointmentPatchSchema.parse(values);
             const old = d.appointments.find((a) => a.id === id);
+            if (values.expected_updated_at && values.expected_updated_at !== old?.updated_at)
+              throw new Error(
+                'This appointment changed while you were editing. Reopen it to review the latest details.',
+              );
+            delete values.expected_updated_at;
             const merged: Record<string, unknown> = { ...old, ...values };
             appointmentSchema.parse(
               Object.fromEntries(Object.keys(appointmentSchema.shape).map((k) => [k, merged[k]])),
@@ -229,6 +274,7 @@ export function useCircle(demo: boolean, circleId?: string) {
         });
         localStorage.setItem('carecircle-demo-v1', JSON.stringify(d));
         setData(d);
+        setUpdatedAt(stamp);
       } else {
         await api(`circles/${data.circle.id}/${path}`, method, body);
         if (!(await load())) {
@@ -246,5 +292,18 @@ export function useCircle(demo: boolean, circleId?: string) {
       setPending(false);
     }
   };
-  return { data, circles, error, feedback, setFeedback, setError, loading, load, mutate, pending };
+  return {
+    data,
+    circles,
+    error,
+    feedback,
+    setFeedback,
+    setError,
+    loading,
+    load,
+    mutate,
+    pending,
+    updatedAt,
+    refreshError,
+  };
 }
