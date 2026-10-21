@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import type { Task, Appointment, CircleData } from '@/types/domain';
 import { Modal, formatDate, statusLabel, type Mutation } from '@/components/ui/primitives';
 import { CompletionHistory } from '@/components/tasks/completion-history';
@@ -54,6 +55,24 @@ export function ResourceDialogs({
   const member = (id: string | null) =>
     data.members.find((m) => m.user_id === id)?.profiles.display_name ||
     (id ? 'Former member' : 'Unassigned');
+  const deleteTask = taskModal && taskModal !== 'new' && data.role === 'owner' && (
+    <button
+      type="button"
+      className="btn secondary danger"
+      disabled={pending}
+      onClick={() => {
+        if (
+          confirm(
+            `Permanently delete “${taskModal.title}”? Its completion notes and history will be removed, and any attached files will no longer be accessible.${taskModal.recurrence !== 'none' ? ' Future repeats will stop.' : ''} This cannot be undone.`,
+          )
+        )
+          void act(`tasks/${taskModal.id}`, 'DELETE');
+      }}
+    >
+      <Trash2 size={18} aria-hidden="true" />
+      Delete task
+    </button>
+  );
   const feedback = (
     <>
       {actionError && (
@@ -151,6 +170,7 @@ export function ResourceDialogs({
                     Edit task
                   </button>
                 )}
+                {deleteTask}
               </div>
             </div>
           )}
@@ -176,18 +196,7 @@ export function ResourceDialogs({
                   setTaskModal(null);
                 }}
               />
-              {taskModal !== 'new' && data.role === 'owner' && (
-                <button
-                  className="text-btn danger"
-                  disabled={pending}
-                  onClick={() => {
-                    if (confirm('Delete this task and its completion history?'))
-                      void act(`tasks/${taskModal.id}`, 'DELETE');
-                  }}
-                >
-                  Delete task
-                </button>
-              )}
+              {deleteTask}
             </>
           )}
           {taskModal !== 'new' && !editing && (
