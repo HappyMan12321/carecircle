@@ -158,8 +158,13 @@ export function useCircle(demo: boolean, circleId?: string) {
               ...values,
             } as Task);
             event = 'task_created';
-          } else if (method === 'DELETE') d.tasks = d.tasks.filter((t) => t.id !== id);
-          else {
+          } else if (method === 'DELETE') {
+            if (d.role !== 'owner') throw new Error('Only a circle owner can delete tasks.');
+            for (const completion of d.completions.filter((c) => c.task_id === id))
+              localStorage.removeItem(`carecircle-files-${completion.id}`);
+            d.completions = d.completions.filter((c) => c.task_id !== id);
+            d.tasks = d.tasks.filter((t) => t.id !== id);
+          } else {
             const t = d.tasks.find((t) => t.id === id);
             if (t) {
               if (action === 'claim') {

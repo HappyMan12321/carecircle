@@ -438,8 +438,15 @@ export async function service(
     }
     if (method === 'DELETE' && rid) {
       await membership(cid, true);
-      const { error } = await db.from(table).delete().eq('circle_id', cid).eq('id', rid);
+      const { data, error } = await db
+        .from(table)
+        .delete()
+        .eq('circle_id', cid)
+        .eq('id', rid)
+        .select('id')
+        .maybeSingle();
       databaseError(error);
+      if (!data) throw new AppError('NOT_FOUND', 'This item is unavailable.', 404);
       return { deleted: true };
     }
   }

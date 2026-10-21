@@ -57,3 +57,11 @@ Local results: 41 unit/API checks, 22 PostgreSQL/RLS checks, 20 browser checks, 
 - Registration confirmation/resend guidance, session-gated new-password form, privacy/help page and clearly scoped current-circle export (not binary files or full history).
 - Six new browser workflows exercise draft warnings, cross-tab refresh/stale edits, invitation replacement/revocation, phone agenda order, past visits and registration/recovery. No real email is sent. Refresh scheduling and server conflict checks have separate unit/API coverage.
 - Not enabled: email/SMS/push reminders, account deletion, projected future recurring occurrences. Full accessibility, long-running multi-family testing and large-history snapshot pagination remain follow-up work.
+
+## Discoverable task deletion — October 21, 2026
+
+The existing owner-only Delete task action is now visible directly in task details, alongside Edit task, and remains available while editing. Confirmation includes the task title, permanent loss of completion notes/history and attachment access, and stopping future repeats for recurring tasks. Cancellation keeps the dialog and task intact; failures stay inside the dialog. The API confirms an actual deleted row and returns 404 if the item disappeared, instead of reporting false success.
+
+Existing owner-only database permissions are unchanged, so no migration or permission expansion is required. The demo also removes completion history and browser-only attachments when deleting a fictional task. Hosted task deletion cascades database completion records; existing stored file bytes are not purged by this change, and become inaccessible once their task/completion records are deleted. Storage cleanup is a separate follow-up. No real family record or attachment was deleted during testing.
+
+Local verification: 50 unit/API tests, 23 PostgreSQL/RLS tests, and all eight usability browser workflows pass, including owner success, member and outsider denial, deletion races, recurring-history cascade, confirmation cancellation, reload persistence, failed deletion feedback and 390 px layout.

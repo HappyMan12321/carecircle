@@ -13,7 +13,7 @@ vi.mock('@/lib/database/server', () => ({
     return { db: auth, user };
   },
 }));
-import { GET, POST, PATCH } from '@/app/api/[...path]/route';
+import { GET, POST, PATCH, DELETE } from '@/app/api/[...path]/route';
 import {
   GET as fileGet,
   POST as filePost,
@@ -184,3 +184,55 @@ it('paginates activity by timestamp and id and rejects incomplete cursors', asyn
   expect(invalid.status).toBe(422);
   expect(events.limit).not.toHaveBeenCalled();
 });
+
+for (const [role, removed, expected] of [
+  ['member', true, 403],
+  ['owner', true, 200],
+  ['owner', false, 404],
+] as const)
+  it(`task deletion by ${role} with removal=${removed} returns ${expected}`, async () => {
+    auth.getUser.mockResolvedValue({ data: { user: { id: 'owner' } } });
+    const membership = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({ data: { role }, error: null }),
+    };
+    const removal = {
+      eq: vi.fn().mockReturnThis(),
+      select: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({
+        data: removed ? { id: '30000000-0000-4000-8000-000000000001' } : null,
+        error: null,
+      }),
+    };
+    const task = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({
+        data: { id: '30000000-0000-4000-8000-000000000001', assigned_to: 'owner' },
+        error: null,
+      }),
+      delete: vi.fn().mockReturnValue(removal),
+    };
+    auth.from.mockImplementation((table) => (table === 'circle_members' ? membership : task));
+    const r = await DELETE(
+      new NextRequest('http://localhost/api/circles/tasks', { method: 'DELETE' }),
+      {
+        params: Promise.resolve({
+          path: [
+            'circles',
+            '20000000-0000-4000-8000-000000000001',
+            'tasks',
+            '30000000-0000-4000-8000-000000000001',
+          ],
+        }),
+      },
+    );
+    expect(r.status).toBe(expected);
+    if (role === 'member') expect(task.delete).not.toHaveBeenCalled();
+    else {
+      expect(removal.eq).toHaveBeenCalledWith('circle_id', '20000000-0000-4000-8000-000000000001');
+      expect(removal.eq).toHaveBeenCalledWith('id', '30000000-0000-4000-8000-000000000001');
+    }
+    if (expected === 200) expect(await r.json()).toMatchObject({ data: { deleted: true } });
+  });
