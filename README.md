@@ -49,6 +49,8 @@ Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses brow
 
 Task completion attachments support private previews for PDFs, images and text. PDF pages render inside the app using PDF.js, with Previous/Next controls and readable page text; PDF worker/font assets are self-hosted and prepared automatically during install/build. Only circle owners see Remove, and the API plus Storage policy enforce that restriction. Download remains available.
 
+Circle owners can delete a task directly from its details or edit view. Confirmation names the task, explains the loss of completion history and attachment access, and warns that recurring tasks stop repeating. Members cannot delete tasks; the server and existing database policy enforce ownership.
+
 Password fields start hidden and have an accessible Show/Hide control. Dashboard cards open URL-backed Today, Unassigned, or Rides needed filters, including after reload/back navigation. Task text and controls are larger, narrow screens use readable responsibility cards, and quick-action errors remain inside their dialog with the draft intact.
 
 Invitations retain their return destination through registration, sign-in, and email confirmation. A strictly validated invitation navigation hint is carried in the user's Auth metadata so confirmation can open in another browser; it is cleared after acceptance or decline. The hint never authorizes membership: the existing verified-email, expiry, one-use and circle authorization checks still apply. Recovery links always continue to password reset.

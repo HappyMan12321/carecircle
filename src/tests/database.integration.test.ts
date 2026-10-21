@@ -393,6 +393,33 @@ describe('actual PostgreSQL migration and authorization', () => {
       ]),
     ).rejects.toThrow();
   });
+  it('only owners can delete a task, cascading its completion history', async () => {
+    const id = (
+      await as(
+        owner,
+        "insert into public.tasks(circle_id,title,assigned_to,created_by,due_at,recurrence) values($1,'Fictional task for deletion',$2,$3,now(),'weekly') returning id",
+        [circle, member, owner],
+      )
+    ).rows[0].id;
+    await as(member, "update public.tasks set status='completed' where id=$1", [id]);
+    expect(
+      (await as(owner, 'select id from public.task_completion_records where task_id=$1', [id]))
+        .rows,
+    ).toHaveLength(1);
+    expect(
+      (await as(member, 'delete from public.tasks where id=$1 returning id', [id])).rows,
+    ).toHaveLength(0);
+    expect(
+      (await as(outsider, 'delete from public.tasks where id=$1 returning id', [id])).rows,
+    ).toHaveLength(0);
+    expect(
+      (await as(owner, 'delete from public.tasks where id=$1 returning id', [id])).rows,
+    ).toHaveLength(1);
+    expect(
+      (await as(owner, 'select id from public.task_completion_records where task_id=$1', [id]))
+        .rows,
+    ).toHaveLength(0);
+  });
   it('keeps notifications private and allows only read_at updates', async () => {
     const own = (
       await as(member, 'select id from public.notifications where user_id=$1 limit 1', [member])

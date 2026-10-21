@@ -281,3 +281,66 @@ test('attachments preview in place and only owners can remove them', async ({ pa
   await dialog.getByRole('button', { name: 'Preview fictional-receipt.txt', exact: true }).click();
   await expect(dialog.locator('.attachment-preview pre')).toContainText('Fictional receipt');
 });
+
+test('owners can delete from task details with confirmation and persistence', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/demo?view=tasks&filter=all');
+  await page.getByRole('button', { name: 'Sunday lunch together', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Delete task', exact: true })).toBeVisible();
+  await expect(dialog.getByLabel('Task title', { exact: true })).toHaveCount(0);
+  page.once('dialog', (confirmation) => {
+    expect(confirmation.message()).toContain('Sunday lunch together');
+    expect(confirmation.message()).toContain('cannot be undone');
+    return confirmation.dismiss();
+  });
+  await dialog.getByRole('button', { name: 'Delete task', exact: true }).click();
+  await expect(dialog).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: 'docs/screenshots/task-delete-mobile.png' });
+  page.once('dialog', (confirmation) => confirmation.accept());
+  await dialog.getByRole('button', { name: 'Delete task', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Sunday lunch together', exact: true }),
+  ).toHaveCount(0);
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Sunday lunch together', exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible();
+});
+
+test('members cannot see task deletion, and failed owner deletion keeps task details open', async ({
+  page,
+}) => {
+  await page.goto('/demo?view=tasks&filter=all');
+  await page.getByRole('button', { name: 'Sunday lunch together', exact: true }).click();
+  await page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'carecircle-demo-v1') throw new Error('Fictional storage failure');
+      return original.call(this, key, value);
+    };
+  });
+  page.once('dialog', (confirmation) => confirmation.accept());
+  await page.getByRole('button', { name: 'Delete task', exact: true }).click();
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText(
+    'Fictional storage failure',
+  );
+  await expect(page.getByRole('dialog')).toBeVisible();
+  // Reload clears the test-only storage failure, then seed a fictional member view.
+  await page.reload();
+  await page.getByRole('button', { name: '+ Claim task', exact: true }).click();
+  await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('carecircle-demo-v1')!);
+    data.role = 'member';
+    localStorage.setItem('carecircle-demo-v1', JSON.stringify(data));
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Sunday lunch together', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: 'Delete task', exact: true })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Edit task', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Delete task', exact: true })).toHaveCount(0);
+});
