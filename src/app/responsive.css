@@ -1266,3 +1266,34 @@ textarea {
   max-height: 60vh;
   overflow: auto;
 }
+
+.pdf-preview {
+  min-width: 0;
+}
+.pdf-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #ddd;
+}
+.pdf-preview canvas[hidden] {
+  display: none;
+}
+.pdf-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.pdf-page-controls .btn {
+  min-height: 2.75rem;
+}
+.pdf-preview details {
+  margin-block: 0.75rem;
+}
+.pdf-preview summary {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}

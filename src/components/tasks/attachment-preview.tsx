@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { PdfPreview } from './pdf-preview';
 import { MAX_FILE_BYTES, taskFileMime } from '@/features/circles/task-files';
 export function AttachmentPreview({
   name,
@@ -12,6 +13,7 @@ export function AttachmentPreview({
 }) {
   const [preview, setPreview] = useState<{
     url?: string;
+    pdf?: Blob;
     text?: string;
     truncated?: boolean;
     error?: string;
@@ -38,6 +40,8 @@ export function AttachmentPreview({
         if (mime === 'text/plain') {
           const text = await blob.slice(0, 128 * 1024).text();
           if (current) setPreview({ text, truncated: blob.size > 128 * 1024 });
+        } else if (mime === 'application/pdf') {
+          setPreview({ pdf: blob });
         } else {
           objectUrl = URL.createObjectURL(new Blob([blob], { type: mime }));
           if (current) setPreview({ url: objectUrl });
@@ -71,25 +75,18 @@ export function AttachmentPreview({
           <pre>{preview.text}</pre>
           {preview.truncated && <p>Showing the first 128 KB. Download to read the full file.</p>}
         </>
+      ) : preview.pdf ? (
+        <PdfPreview file={preview.pdf} name={name} />
       ) : preview.url ? (
-        mime?.startsWith('image/') ? (
-          // Private Blob URLs are already sized and cannot use the public image optimizer.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={preview.url}
-            alt={`Attachment: ${name}`}
-            onError={() =>
-              setPreview({ error: 'This image could not be displayed. Use Download instead.' })
-            }
-          />
-        ) : (
-          <>
-            <iframe src={preview.url} title={`PDF preview: ${name}`} referrerPolicy="no-referrer" />
-            <p className="muted">
-              PDF previews use your browser’s viewer. If it cannot display this file, use Download.
-            </p>
-          </>
-        )
+        // Private Blob URLs are already sized and cannot use the public image optimizer.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={preview.url}
+          alt={`Attachment: ${name}`}
+          onError={() =>
+            setPreview({ error: 'This image could not be displayed. Use Download instead.' })
+          }
+        />
       ) : (
         <p role="status">Loading preview…</p>
       )}
