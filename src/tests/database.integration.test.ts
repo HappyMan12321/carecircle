@@ -23,10 +23,13 @@ beforeAll(async () => {
   await db.exec(readFileSync('supabase/migrations/202610180001_core.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/202610190001_completion_notes.sql', 'utf8'));
   await db.exec(
-    `create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated;grant select,insert on storage.objects to authenticated;`,
+    `create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;grant usage on schema storage to authenticated;grant select,insert,delete on storage.objects to authenticated;`,
   );
   await db.exec(readFileSync('supabase/migrations/202610190002_task_files.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/202610200001_completion_activity.sql', 'utf8'));
+  await db.exec(
+    readFileSync('supabase/migrations/202610200002_owner_attachment_removal.sql', 'utf8'),
+  );
   await db.query(
     'insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now()),($3,$4,now()),($5,$6,now())',
     [owner, 'owner@example.test', member, 'member@example.test', outsider, 'other@example.test'],
@@ -300,6 +303,22 @@ describe('actual PostgreSQL migration and authorization', () => {
     await expect(
       as(outsider, "insert into storage.objects(bucket_id,name) values('task-files',$1)", [object]),
     ).rejects.toThrow();
+    // A member can upload/read, but cannot remove even their own uploaded file.
+    expect(
+      (await as(member, 'delete from storage.objects where name=$1 returning id', [object])).rows,
+    ).toHaveLength(0);
+    expect(
+      (await as(outsider, 'delete from storage.objects where name=$1 returning id', [object])).rows,
+    ).toHaveLength(0);
+    expect(
+      (await as(member, 'select * from storage.objects where name=$1', [object])).rows,
+    ).toHaveLength(1);
+    expect(
+      (await as(owner, 'delete from storage.objects where name=$1 returning id', [object])).rows,
+    ).toHaveLength(1);
+    expect(
+      (await as(owner, 'select * from storage.objects where name=$1', [object])).rows,
+    ).toHaveLength(0);
     await as(member, 'select public.undo_task_completion($1)', [c]);
     expect(
       (await as(member, 'select status,completed_at from public.tasks where id=$1', [t])).rows[0],

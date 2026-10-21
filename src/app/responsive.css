@@ -1200,3 +1200,100 @@ textarea {
 .auth-box form[hidden] {
   display: none;
 }
+
+.file-list .attachment-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+.attachment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 100%;
+}
+.attachment-actions .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  text-decoration: none;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  padding: 0.625rem 0.875rem;
+}
+.attachment-preview {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid #d6dad5;
+  border-radius: 0.75rem;
+  background: white;
+}
+.attachment-preview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.attachment-preview h4 {
+  margin: 0;
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+.attachment-preview img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  margin: auto;
+}
+.attachment-preview iframe {
+  width: 100%;
+  height: min(65vh, 40rem);
+  min-height: 18rem;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+}
+.attachment-preview pre {
+  font-size: 1rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.pdf-preview {
+  min-width: 0;
+}
+.pdf-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #ddd;
+}
+.pdf-preview canvas[hidden] {
+  display: none;
+}
+.pdf-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.pdf-page-controls .btn {
+  min-height: 2.75rem;
+}
+.pdf-preview details {
+  margin-block: 0.75rem;
+}
+.pdf-preview summary {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}

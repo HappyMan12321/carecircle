@@ -7,6 +7,7 @@ export default defineConfig([
   { rules: { '@next/next/no-location-assign-relative-destination': 'off' } },
   globalIgnores([
     '.next/**',
+    'public/pdfjs/**',
     'node_modules/**',
     'playwright-report/**',
     'test-results/**',

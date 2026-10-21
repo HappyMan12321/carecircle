@@ -1,10 +1,11 @@
 'use client';
 import { useDraft } from '@/components/draft-protection';
 import { useEffect, useRef, useState } from 'react';
-import { Paperclip, RotateCcw, Upload } from 'lucide-react';
+import { Paperclip, RotateCcw, Upload, Eye, Trash2 } from 'lucide-react';
 import type { CircleData, Completion, Task } from '@/types/domain';
 import { formatDate, type Mutation } from '@/components/ui/primitives';
 import { api } from '@/lib/api';
+import { AttachmentPreview } from './attachment-preview';
 import { TASK_FILE_ACCEPT, validateTaskFile } from '@/features/circles/task-files';
 type TaskFile = { name: string; label: string; size?: number; data?: string };
 export function CompletionHistory({
@@ -65,6 +66,7 @@ function CompletionEntry({
   const draft = useDraft();
   const [notes, setNotes] = useState(completion.notes || '');
   const [files, setFiles] = useState<TaskFile[]>([]);
+  const [preview, setPreview] = useState<TaskFile | null>(null);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [saved, setSaved] = useState('');
@@ -156,17 +158,77 @@ function CompletionEntry({
       <ul className="file-list">
         {files.map((file) => (
           <li key={file.name}>
-            <Paperclip size={16} />
-            <a
-              href={demo ? file.data : `/api/${base}?name=${encodeURIComponent(file.name)}`}
-              download={file.label}
-            >
-              {file.label}
-            </a>
+            <Paperclip size={16} aria-hidden="true" />
+            <strong className="attachment-name">{file.label}</strong>
             {file.size != null && <span>{Math.max(1, Math.round(file.size / 1024))} KB</span>}
+            <div className="attachment-actions">
+              <button
+                type="button"
+                className="btn secondary"
+                aria-label={`Preview ${file.label}`}
+                onClick={() => setPreview(file)}
+              >
+                <Eye size={16} aria-hidden="true" />
+                Preview
+              </button>
+              <a
+                className="btn secondary"
+                aria-label={`Download ${file.label}`}
+                href={demo ? file.data : `/api/${base}?name=${encodeURIComponent(file.name)}`}
+                download={file.label}
+              >
+                Download
+              </a>
+              {data.role === 'owner' && (
+                <button
+                  type="button"
+                  className="btn secondary danger"
+                  aria-label={`Remove ${file.label}`}
+                  disabled={busy}
+                  onClick={() => {
+                    if (!confirm(`Permanently remove ${file.label}? This cannot be undone.`))
+                      return;
+                    void run(async () => {
+                      if (demo) {
+                        const stored: TaskFile[] = JSON.parse(
+                          localStorage.getItem(`carecircle-files-${completion.id}`) || '[]',
+                        );
+                        const updated = stored.filter((item) => item.name !== file.name);
+                        localStorage.setItem(
+                          `carecircle-files-${completion.id}`,
+                          JSON.stringify(updated),
+                        );
+                      } else await api(`${base}?name=${encodeURIComponent(file.name)}`, 'DELETE');
+                      setFiles((previous) => previous.filter((item) => item.name !== file.name));
+                      if (preview?.name === file.name) setPreview(null);
+                    }, 'Attachment removed.');
+                  }}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                  Remove
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
+      {files.length > 0 && (
+        <p className="muted">
+          Circle members can preview and download. Only circle owners can remove attachments.
+        </p>
+      )}
+      {preview && (
+        <AttachmentPreview
+          key={preview.name}
+          name={preview.label}
+          source={
+            demo
+              ? preview.data || ''
+              : `/api/${base}?name=${encodeURIComponent(preview.name)}&preview=1`
+          }
+          onClose={() => setPreview(null)}
+        />
+      )}
       {editable && (
         <div className="attachment-control">
           <button

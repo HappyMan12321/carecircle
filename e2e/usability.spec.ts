@@ -143,6 +143,145 @@ test('registration explains email verification and recovery requires a session',
   await expect(page.getByLabel('New password', { exact: true })).toHaveCount(0);
 });
 
+test('attachments preview in place and only owners can remove them', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/demo?view=tasks&filter=all');
+  await page
+    .getByRole('button', { name: 'Complete Evening check-in with Mom', exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Attach a file', { exact: true }).setInputFiles({
+    name: 'fictional-receipt.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Fictional receipt <script>alert("example")</script>'),
+  });
+  await expect(
+    dialog.getByRole('link', { name: 'Download fictional-receipt.txt', exact: true }),
+  ).toBeVisible();
+  await dialog.getByLabel('Completion notes', { exact: true }).fill('Unsaved fictional note');
+  await dialog.getByRole('button', { name: 'Preview fictional-receipt.txt', exact: true }).click();
+  const preview = dialog.getByRole('region', { name: 'Preview of fictional-receipt.txt' });
+  await expect(preview.locator('pre')).toHaveText(
+    'Fictional receipt <script>alert("example")</script>',
+  );
+  await expect(preview.locator('script')).toHaveCount(0);
+  await preview.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'docs/screenshots/attachment-preview-mobile.png' });
+  expect(
+    await dialog
+      .getByRole('link', { name: 'Download fictional-receipt.txt', exact: true })
+      .evaluate((el) => getComputedStyle(el).whiteSpace),
+  ).toBe('nowrap');
+  await preview.getByRole('button', { name: 'Close preview', exact: true }).click();
+  await expect(dialog.getByLabel('Completion notes', { exact: true })).toHaveValue(
+    'Unsaved fictional note',
+  );
+  await dialog.getByRole('button', { name: 'Save notes', exact: true }).click();
+  await expect(dialog.getByText('Notes saved.', { exact: true })).toBeVisible();
+  await dialog.getByLabel('Attach a file', { exact: true }).setInputFiles({
+    name: 'fictional-image.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII=',
+      'base64',
+    ),
+  });
+  await dialog.getByRole('button', { name: 'Preview fictional-image.png', exact: true }).click();
+  const image = dialog.getByRole('img', { name: 'Attachment: fictional-image.png' });
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R 6 0 R] /Count 2 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 360 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Length 64 >>\nstream\nBT /F1 18 Tf 30 120 Td (Fictional CareCircle receipt) Tj ET\nendstream',
+  ];
+  // Byte offsets make this a real, minimal PDF rather than a renamed text file.
+  objects[4] = objects[4].replace(
+    '/Length 64',
+    '/Length ' + Buffer.byteLength('BT /F1 18 Tf 30 120 Td (Fictional CareCircle receipt) Tj ET\n'),
+  );
+  const secondText = 'BT /F1 18 Tf 30 120 Td (Second fictional receipt page) Tj ET\n';
+  objects.push(
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 360 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 7 0 R >>',
+    `<< /Length ${Buffer.byteLength(secondText)} >>\nstream\n${secondText}endstream`,
+  );
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((object, i) => {
+    offsets.push(Buffer.byteLength(pdf));
+    pdf += `${i + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xref = Buffer.byteLength(pdf);
+  pdf += `xref\n0 8\n0000000000 65535 f \n${offsets
+    .slice(1)
+    .map((offset) => `${String(offset).padStart(10, '0')} 00000 n \n`)
+    .join('')}trailer\n<< /Size 8 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  await dialog.getByLabel('Attach a file', { exact: true }).setInputFiles({
+    name: 'fictional-receipt.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(pdf),
+  });
+  await dialog.getByRole('button', { name: 'Preview fictional-receipt.pdf', exact: true }).click();
+  const pdfCanvas = dialog.getByRole('img', {
+    name: 'PDF page 1 of 2: fictional-receipt.pdf',
+    exact: true,
+  });
+  await expect(pdfCanvas).toBeVisible();
+  expect(
+    await pdfCanvas.evaluate((el: HTMLCanvasElement) => {
+      const pixels = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data;
+      return pixels.some((value, index) => index % 4 !== 3 && value < 100);
+    }),
+  ).toBe(true);
+  expect(await pdfCanvas.evaluate((el: HTMLCanvasElement) => el.width > 0 && el.height > 0)).toBe(
+    true,
+  );
+  await dialog.getByText('Read page text', { exact: true }).click();
+  await expect(dialog.locator('.pdf-preview pre')).toContainText('Fictional CareCircle receipt');
+  await pdfCanvas.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'docs/screenshots/attachment-pdf-preview-mobile.png' });
+  await dialog.getByRole('button', { name: 'Next page', exact: true }).click();
+  await expect(
+    dialog.getByRole('img', { name: 'PDF page 2 of 2: fictional-receipt.pdf', exact: true }),
+  ).toBeVisible();
+  await expect(dialog.locator('.pdf-preview pre')).toContainText('Second fictional receipt page');
+  await expect(dialog.getByRole('button', { name: 'Next page', exact: true })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Previous page', exact: true }).click();
+  await expect(pdfCanvas).toBeVisible();
+  await dialog.getByRole('button', { name: 'Preview fictional-image.png', exact: true }).click();
+  page.once('dialog', (d) => d.dismiss());
+  await dialog.getByRole('button', { name: 'Remove fictional-image.png', exact: true }).click();
+  await expect(image).toBeVisible();
+  page.once('dialog', (d) => d.accept());
+  await dialog.getByRole('button', { name: 'Remove fictional-image.png', exact: true }).click();
+  await expect(dialog.getByText('Attachment removed.', { exact: true })).toBeVisible();
+  await expect(image).toHaveCount(0);
+  await page.reload();
+  await page
+    .getByRole('button', { name: 'Details for Evening check-in with Mom', exact: true })
+    .click();
+  await expect(
+    dialog.getByRole('button', { name: 'Preview fictional-image.png', exact: true }),
+  ).toHaveCount(0);
+  await page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('carecircle-demo-v1')!);
+    data.role = 'member';
+    localStorage.setItem('carecircle-demo-v1', JSON.stringify(data));
+  });
+  await page.reload();
+  await page
+    .getByRole('button', { name: 'Details for Evening check-in with Mom', exact: true })
+    .click();
+  await expect(
+    dialog.getByRole('button', { name: 'Remove fictional-receipt.txt', exact: true }),
+  ).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Preview fictional-receipt.txt', exact: true }).click();
+  await expect(dialog.locator('.attachment-preview pre')).toContainText('Fictional receipt');
+});
+
 test('owners can delete from task details with confirmation and persistence', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/demo?view=tasks&filter=all');

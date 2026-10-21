@@ -29,9 +29,9 @@ export default function Help() {
         </p>
         <h2>Where are my files?</h2>
         <p>
-          Open a completed task to upload or download files. Downloads require sign-in and current
-          circle access. Your circle can upload PDF, JPG, PNG, WebP and plain text files, up to 4 MB
-          each.
+          Open a completed task to upload, preview or download files. Only circle owners can
+          permanently remove attachments. Downloads require sign-in and current circle access. Your
+          circle can upload PDF, JPG, PNG, WebP and plain text files, up to 4 MB each.
         </p>
         <h2>How do I leave?</h2>
         <p>

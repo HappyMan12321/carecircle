@@ -28,6 +28,7 @@ Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses brow
 - [x] Private circles, recipient preferred name, multiple memberships, secure expiring invitation links
 - [x] Owner/member controls, same-circle assignment constraints, only-owner leave prevention
 - [x] Task creation, claiming, reassignment, acknowledgment, help requests, completion, reopening, filters, deletion
+- [x] Private attachment previews (PDF, images, text), downloads, and owner-only confirmed removal
 - [x] Daily/weekly recurrence with persisted occurrence completion records
 - [x] Appointments, notes, responsible members, transportation claims and gap detection
 - [x] Six deterministic gap rules, weekly workload from persisted rows, immutable activity
@@ -45,6 +46,8 @@ Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses brow
 - [x] Corrected staged production-release workflow verified end to end
 
 ## UI/UX foundations
+
+Task completion attachments support private previews for PDFs, images and text. PDF pages render inside the app using PDF.js, with Previous/Next controls and readable page text; PDF worker/font assets are self-hosted and prepared automatically during install/build. Only circle owners see Remove, and the API plus Storage policy enforce that restriction. Download remains available.
 
 Circle owners can delete a task directly from its details or edit view. Confirmation names the task, explains the loss of completion history and attachment access, and warns that recurring tasks stop repeating. Members cannot delete tasks; the server and existing database policy enforce ownership.
 

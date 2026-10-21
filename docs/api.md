@@ -63,3 +63,7 @@ No activity editing/deletion, arbitrary notification creation, member role escal
 - `GET /api/circles/:circle/tasks/:task/completions/:completion/files` lists private attachments; `?name=` downloads one with authenticated access.
 - `POST` to the files endpoint accepts multipart `file` (4 MB; PDF/JPEG/PNG/WebP/plain text); owner/assignee only. Current circle members may view; former members and outsiders cannot.
 - Circle snapshots retain `undone_at` completion records for history. Counters and member Done tabs exclude them. Files are immutable; editing/replacing and deletion are not supported in this version.
+
+### Task completion attachments
+
+`GET /api/circles/:circleId/tasks/:taskId/completions/:completionId/files` lists current-circle attachments. Add `?name=<stored-name>` to download, or `&preview=1` for an authenticated inline PDF/image/text response. All files stay private; download and preview responses are no-store/nosniff. `POST` accepts one validated multipart file from the owner or task assignee. `DELETE ?name=<stored-name>` permanently removes a single attachment through Storage, only for a current circle owner. Invalid paths, unauthorized requests and Storage failures return errors; the route never reports an empty removal as success.
