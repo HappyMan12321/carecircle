@@ -28,6 +28,7 @@ Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses brow
 - [x] Private circles, recipient preferred name, multiple memberships, secure expiring invitation links
 - [x] Owner/member controls, same-circle assignment constraints, only-owner leave prevention
 - [x] Task creation, claiming, reassignment, acknowledgment, help requests, completion, reopening, filters, deletion
+- [x] Private attachment previews (PDF, images, text), downloads, and owner-only confirmed removal
 - [x] Daily/weekly recurrence with persisted occurrence completion records
 - [x] Appointments, notes, responsible members, transportation claims and gap detection
 - [x] Six deterministic gap rules, weekly workload from persisted rows, immutable activity

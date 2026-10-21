@@ -17,3 +17,13 @@ export function validateTaskFile(file: { name: string; type: string; size: numbe
 export function safeFileName(name: string) {
   return name.replace(/[^a-zA-Z0-9._ -]/g, '_').slice(-120) || 'file';
 }
+
+export function taskFileMime(name: string): string | null {
+  const extension = name.split('.').pop()?.toLowerCase();
+  return (
+    Object.entries(extensions).find(([, names]) => names.includes(extension || ''))?.[0] || null
+  );
+}
+export function validStoredFileName(name: string) {
+  return /^[a-f0-9-]{36}_[a-zA-Z0-9._ -]{1,120}$/.test(name);
+}

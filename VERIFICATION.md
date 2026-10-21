@@ -57,3 +57,11 @@ Local results: 41 unit/API checks, 22 PostgreSQL/RLS checks, 20 browser checks, 
 - Registration confirmation/resend guidance, session-gated new-password form, privacy/help page and clearly scoped current-circle export (not binary files or full history).
 - Six new browser workflows exercise draft warnings, cross-tab refresh/stale edits, invitation replacement/revocation, phone agenda order, past visits and registration/recovery. No real email is sent. Refresh scheduling and server conflict checks have separate unit/API coverage.
 - Not enabled: email/SMS/push reminders, account deletion, projected future recurring occurrences. Full accessibility, long-running multi-family testing and large-history snapshot pagination remain follow-up work.
+
+## Attachment previews and owner-only removal — October 20, 2026
+
+Task completion attachments have in-place previews for PDF, JPG/PNG/WebP and text, plus a separate Download action. Private previews use authenticated, uncached requests with explicit MIME types and nosniff; text is escaped, truncated at 128 KB, and never rendered as HTML. Blob URLs are revoked on close/unmount. PDF display depends on the browser's native viewer; Download remains available. Previewing does not discard unsaved completion notes.
+
+Removal is confirmed in the interface and enforced by both the route handler and the new Storage DELETE policy. The policy checks actual circle/task/completion records and current circle ownership. The uploader and task assignee do not gain removal permission. The API rejects cross-origin requests, invalid filenames, unavailable completions and empty Storage removals. No service-role key is used.
+
+Verification uses fictional files and isolated PostgreSQL roles: 57 unit/API tests, 22 database/RLS tests, 27 browser checks, and eight release checks pass, along with types, lint, formatting, the optimized production build and a zero-vulnerability production dependency audit. Browser tests cover text escaping, image loading, PDF Blob embedding, notes retention, cancellation, successful removal/persistence, member controls and phone layout. Hosted authenticated file transfer still requires a disposable staging project; no real family attachment is removed during verification.

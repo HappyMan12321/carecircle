@@ -1,12 +1,18 @@
 import { requireUser } from '@/lib/database/server';
 import { AppError, databaseError, fail, ok } from '@/lib/errors';
 import { uuidSchema } from '@/lib/validation/schemas';
-import { MAX_FILE_BYTES, validateTaskFile, safeFileName } from '@/features/circles/task-files';
+import {
+  MAX_FILE_BYTES,
+  validateTaskFile,
+  safeFileName,
+  taskFileMime,
+  validStoredFileName,
+} from '@/features/circles/task-files';
 export const dynamic = 'force-dynamic';
 type Context = { params: Promise<{ circleId: string; taskId: string; completionId: string }> };
 async function handler(request: Request, context: Context) {
   try {
-    if (request.method === 'POST') {
+    if (request.method !== 'GET') {
       const origin = request.headers.get('origin');
       if (
         origin &&
@@ -32,17 +38,23 @@ async function handler(request: Request, context: Context) {
     if (request.method === 'GET') {
       const name = new URL(request.url).searchParams.get('name');
       if (name) {
-        if (!/^[a-f0-9-]{36}_[a-zA-Z0-9._ -]{1,120}$/.test(name))
-          throw new AppError('NOT_FOUND', 'File unavailable.', 404);
+        if (!validStoredFileName(name)) throw new AppError('NOT_FOUND', 'File unavailable.', 404);
         const result = await bucket.download(`${prefix}/${name}`);
         databaseError(result.error);
         if (!result.data) throw new AppError('NOT_FOUND', 'File unavailable.', 404);
+        const preview = new URL(request.url).searchParams.get('preview') === '1';
+        const mime = taskFileMime(name);
+        if (preview && !mime)
+          throw new AppError('UNSUPPORTED_FILE', 'Download this file to view it.', 415);
         return new Response(result.data, {
           headers: {
-            'Content-Type': 'application/octet-stream',
-            'Content-Disposition': `attachment; filename="${name.slice(37)}"`,
+            'Content-Type': preview ? mime! : 'application/octet-stream',
+            'Content-Disposition': `${preview ? 'inline' : 'attachment'}; filename="${name.slice(37)}"`,
             'Cache-Control': 'private, no-store',
             'X-Content-Type-Options': 'nosniff',
+            'Content-Security-Policy':
+              "default-src 'none'; frame-ancestors 'self'; base-uri 'none'",
+            'Referrer-Policy': 'no-referrer',
           },
         });
       }
@@ -59,13 +71,6 @@ async function handler(request: Request, context: Context) {
         })),
       );
     }
-    const { data: task, error: taskError } = await db
-      .from('tasks')
-      .select('assigned_to')
-      .eq('id', taskId)
-      .eq('circle_id', circleId)
-      .single();
-    databaseError(taskError);
     const { data: member, error: memberError } = await db
       .from('circle_members')
       .select('role')
@@ -73,6 +78,29 @@ async function handler(request: Request, context: Context) {
       .eq('user_id', user.id)
       .single();
     databaseError(memberError);
+    if (request.method === 'DELETE') {
+      if (member?.role !== 'owner')
+        throw new AppError('FORBIDDEN', 'Only a circle owner can remove attachments.', 403);
+      const name = new URL(request.url).searchParams.get('name');
+      if (!name || !validStoredFileName(name))
+        throw new AppError('NOT_FOUND', 'File unavailable.', 404);
+      const result = await bucket.remove([`${prefix}/${name}`]);
+      databaseError(result.error);
+      if (!result.data?.length)
+        throw new AppError(
+          'REMOVE_FAILED',
+          'The file could not be removed. Refresh and try again.',
+          409,
+        );
+      return ok({ removed: true });
+    }
+    const { data: task, error: taskError } = await db
+      .from('tasks')
+      .select('assigned_to')
+      .eq('id', taskId)
+      .eq('circle_id', circleId)
+      .single();
+    databaseError(taskError);
     if (member?.role !== 'owner' && task?.assigned_to !== user.id)
       throw new AppError(
         'FORBIDDEN',
@@ -117,4 +145,4 @@ async function handler(request: Request, context: Context) {
     return fail(error);
   }
 }
-export { handler as GET, handler as POST };
+export { handler as GET, handler as POST, handler as DELETE };
