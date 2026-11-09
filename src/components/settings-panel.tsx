@@ -42,7 +42,7 @@ export function SettingsPanel({
     const f = new FormData(e.currentTarget);
     try {
       if (demo) {
-        setMessage('Settings are available after connecting your private Supabase project.');
+        setMessage('You’re exploring the demo. Create your own circle to save preferences.');
         return;
       }
       if (circle)

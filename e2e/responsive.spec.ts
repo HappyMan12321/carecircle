@@ -18,6 +18,14 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     ];
     for (const route of routes) {
       await page.goto(route);
+      if (route === '/') {
+        const preview = page.getByRole('img', { name: /^CareCircle’s planner/ });
+        await expect(preview).toBeVisible();
+        await expect(preview).toHaveJSProperty('complete', true);
+        expect(await preview.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(
+          0,
+        );
+      }
       if (route.startsWith('/demo'))
         await expect(page.getByText('Fictional demo', { exact: true })).toBeVisible();
       await expect(page.locator('body')).not.toContainText('Bringing your circle together…');

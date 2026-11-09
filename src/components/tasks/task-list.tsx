@@ -44,7 +44,7 @@ export function TaskList({
     .slice(0, compact ? 5 : undefined);
   return (
     <section className="panel task-panel" aria-busy={pending}>
-      <div className="panel-heading">
+      <div className={`panel-heading ${compact ? '' : 'task-list-heading'}`}>
         <div>
           <h2>
             {compact ? 'My tasks today' : 'Circle tasks'}
@@ -56,6 +56,27 @@ export function TaskList({
           <Plus size={16} /> {compact ? 'Add task' : 'New task'}
         </button>
       </div>
+      {!compact && (
+        <nav className="task-view-tabs" aria-label="Task views">
+          {(
+            [
+              { value: 'active', label: 'Active' },
+              { value: 'mine', label: 'Mine' },
+              { value: 'unassigned', label: 'Unassigned' },
+              { value: 'completed', label: 'Completed' },
+            ] as const
+          ).map((view) => (
+            <button
+              key={view.value}
+              type="button"
+              aria-pressed={filter === view.value}
+              onClick={() => onFilter?.(view.value)}
+            >
+              {view.label}
+            </button>
+          ))}
+        </nav>
+      )}
       {!compact && (
         <div className="filters">
           <label className="search-field">

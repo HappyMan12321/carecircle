@@ -344,3 +344,114 @@ test('members cannot see task deletion, and failed owner deletion keeps task det
   await dialog.getByRole('button', { name: 'Edit task', exact: true }).click();
   await expect(dialog.getByRole('button', { name: 'Delete task', exact: true })).toHaveCount(0);
 });
+
+test('planner week links open the right day and task tabs preserve their views', async ({
+  page,
+}) => {
+  await page.goto('/demo');
+  const expected = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  });
+  await page.locator('.week-days button').first().click();
+  await expect(page).toHaveURL(new RegExp(`view=calendar&date=${expected}`));
+  await expect(page.getByLabel('Choose a day', { exact: true })).toHaveValue(expected);
+  await page.goto('/demo?view=tasks');
+  const tabs = page.getByRole('navigation', { name: 'Task views', exact: true });
+  await tabs.getByRole('button', { name: 'Unassigned', exact: true }).click();
+  await expect(page.getByLabel('Filter tasks')).toHaveValue('unassigned');
+  await expect(
+    page.getByRole('button', { name: 'Help with the garden', exact: true }),
+  ).toBeVisible();
+  await tabs.getByRole('button', { name: 'Completed', exact: true }).click();
+  await expect(page).toHaveURL(/filter=completed/);
+  await page.reload();
+  await expect(tabs.getByRole('button', { name: 'Completed', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Drop off the library books', exact: true }),
+  ).toBeVisible();
+});
+
+test('planner keeps the date compact and prioritizes help requests on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/demo');
+  await expect(page.locator('.day-stamp')).toBeVisible();
+  expect((await page.locator('.day-stamp').boundingBox())!.width).toBeLessThan(80);
+  await page.screenshot({ path: 'docs/screenshots/redesign-overview-desktop.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const help = page.locator('.needs-panel');
+  await expect(help).toBeVisible();
+  expect((await help.boundingBox())!.y).toBeLessThan(
+    (await page.locator('.day-agenda').boundingBox())!.y,
+  );
+  await expect(help.locator('.need-row h3').first()).toHaveText('Evening check-in with Mom');
+  const create = page.getByRole('button', { name: 'Create a task', exact: true });
+  await expect(create).toBeInViewport();
+  const box = (await create.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  await page.screenshot({ path: 'docs/screenshots/redesign-overview-mobile.png' });
+  await create.click();
+  await expect(page.getByRole('dialog').getByLabel('Task title', { exact: true })).toBeVisible();
+});
+
+test('recent completions open their details and disappear from the recap after undo', async ({
+  page,
+}) => {
+  await page.goto('/demo?view=tasks&filter=all');
+  await page.getByRole('button', { name: 'Complete Sunday lunch together', exact: true }).click();
+  await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
+  await page.goto('/demo');
+  const recent = page.getByRole('button', {
+    name: 'Open completed task Sunday lunch together',
+    exact: true,
+  });
+  await recent.click();
+  await expect(
+    page.getByRole('heading', { name: 'Completion notes & files', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: /^Mark incomplete/ }).click();
+  await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
+  await expect(recent).toHaveCount(0);
+});
+
+test('sign-in story and primary actions remain readable against their backgrounds', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/login');
+  const ratios = await page.evaluate(() => {
+    const rgb = (color: string) =>
+      color
+        .match(/[\d.]+/g)!
+        .slice(0, 3)
+        .map(Number)
+        .map((n) => {
+          const s = n / 255;
+          return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        });
+    const luminance = (color: string) => {
+      const [r, g, b] = rgb(color);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (foreground: string, background: string) => {
+      const a = luminance(foreground),
+        b = luminance(background);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    const story = getComputedStyle(document.querySelector('.auth-story')!);
+    const heading = getComputedStyle(document.querySelector('.auth-story h2')!);
+    const button = getComputedStyle(document.querySelector('.auth-box .btn.primary')!);
+    return [
+      contrast(heading.color, story.backgroundColor),
+      contrast(button.color, button.backgroundColor),
+    ];
+  });
+  for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
+});

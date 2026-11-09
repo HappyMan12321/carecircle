@@ -1,140 +1,176 @@
 import Link from 'next/link';
-import { ArrowUpRight, ArrowRight, Check, Heart, Shield, Users, CalendarDays } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowUpRight, ArrowRight, Shield, CalendarDays, CheckSquare, Users } from 'lucide-react';
 import { Logo, Safety } from '@/components/ui/primitives';
 export default function Landing() {
   return (
     <div className="landing">
       <header className="landing-nav">
-        <Link href="/">
+        <Link href="/" aria-label="CareCircle home">
           <Logo />
         </Link>
         <nav aria-label="Public navigation">
+          <Link href="#how-it-works" className="landing-how-link">
+            How it works
+          </Link>
           <Link href="/demo">Explore the demo</Link>
           <Link href="/login">Sign in</Link>
           <Link className="btn primary" href="/register">
-            Start your circle <ArrowUpRight size={16} />
+            Create a circle <ArrowUpRight size={16} />
           </Link>
         </nav>
       </header>
       <main>
         <section className="landing-hero">
           <div className="landing-copy">
-            <div className="eyebrow">
-              <span className="tiny-dot" /> FOR THE PEOPLE WHO SHOW UP
-            </div>
+            <div className="eyebrow">A SHARED PLAN FOR EVERYDAY CARE</div>
             <h1>
-              Care is a team
+              Care is a team effort.
               <br />
-              effort<span className="serif">.</span>
-              <br />
-              <em>Find your circle.</em>
+              <em>Give it a plan.</em>
             </h1>
-            <p>
-              A thoughtful, private space to share the everyday responsibilities of caring for
-              someone you love.
-            </p>
-            <div className="hero-actions">
-              <Link className="btn primary" href="/register">
-                Bring your circle together <ArrowRight size={17} />
-              </Link>
-              <Link className="text-btn" href="/demo">
-                Take a look around <ArrowUpRight size={16} />
-              </Link>
+            <div className="landing-lead">
+              <p>
+                The grocery run. The next appointment. A call to check in. Bring the people and the
+                practical details together in one private care circle.
+              </p>
+              <div className="hero-actions">
+                <Link className="btn primary" href="/register">
+                  Start your care circle <ArrowRight size={18} />
+                </Link>
+                <Link className="text-btn" href="/demo">
+                  See how it feels <ArrowUpRight size={16} />
+                </Link>
+              </div>
+              <div className="hero-trust">
+                <Shield size={16} /> Private to your circle. Simple to share.
+              </div>
             </div>
-            <div className="hero-trust">
-              <Shield size={15} /> Private by design <span>·</span> Made for families <span>·</span>{' '}
-              Free to get started
-            </div>
-          </div>
-          <div className="hero-art" aria-label="An illustration of a family’s shared care circle">
-            <span className="art-petal p1" />
-            <span className="art-petal p2" />
-            <span className="art-petal p3" />
-            <span className="art-petal p4" />
-            <div className="art-center">
-              <Heart size={42} />
-              <strong>
-                At the heart
-                <br />
-                of your circle.
-              </strong>
-            </div>
-            <div className="art-note note-top">
-              <span className="mini-avatar">J</span>
-              <span>
-                <strong>Groceries? I’ve got it.</strong>
-                <small>James claimed a task</small>
-              </span>
-              <Check size={17} />
-            </div>
-            <div className="art-note note-bottom">
-              <span className="stat-icon lavender">
-                <CalendarDays size={20} />
-              </span>
-              <span>
-                <strong>A ride for tomorrow</strong>
-                <small>One less thing to worry about.</small>
-              </span>
-            </div>
-            <span className="art-spark">✳</span>
-            <span className="art-caption">Small acts. Shared care.</span>
           </div>
         </section>
-        <section className="landing-features">
+        <section className="landing-product" aria-label="Inside CareCircle">
+          <div className="product-window">
+            <div className="product-window-bar">
+              <span>ONE CIRCLE. A CLEARER DAY.</span>
+              <Link href="/demo">
+                Explore this fictional demo <ArrowUpRight size={16} />
+              </Link>
+            </div>
+            <Link href="/demo" aria-label="Explore the CareCircle planner demo">
+              <Image
+                src="/images/planner-preview.png"
+                alt="CareCircle’s planner showing fictional tasks, a shared schedule and responsibilities that need a hand."
+                width={1440}
+                height={1000}
+                loading="eager"
+                fetchPriority="high"
+              />
+            </Link>
+          </div>
+          <p>
+            A real look inside the planner. All names and responsibilities shown here are fictional.
+          </p>
+        </section>
+        <section className="product-intro" aria-label="What CareCircle helps with">
           <div>
-            <span className="eyebrow">LESS COORDINATING. MORE CONNECTING.</span>
+            <span className="eyebrow">LESS CHASING. A CLEARER PLAN.</span>
             <h2>
-              A little clarity makes
+              Keep the care.
               <br />
-              room for a lot of care.
+              Share the coordinating.
+            </h2>
+            <p>
+              Everyone can see what’s happening, what’s covered, and where a little help would make
+              a difference.
+            </p>
+          </div>
+          <div className="product-principles">
+            <article>
+              <CheckSquare size={22} />
+              <div>
+                <h3>A name beside every responsibility.</h3>
+                <p>
+                  Assign a task, take one on, or ask for a hand. Leave notes and receipts when it’s
+                  done.
+                </p>
+              </div>
+              <span>01</span>
+            </article>
+            <article>
+              <CalendarDays size={22} />
+              <div>
+                <h3>The dates. The details. The getting there.</h3>
+                <p>Keep appointments, upcoming tasks, and completed care in one shared calendar.</p>
+              </div>
+              <span>02</span>
+            </article>
+            <article>
+              <Users size={22} />
+              <div>
+                <h3>One circle, with room for everyone.</h3>
+                <p>
+                  Invite the people you trust. See their responsibilities and keep each other in the
+                  loop.
+                </p>
+              </div>
+              <span>03</span>
+            </article>
+          </div>
+        </section>
+        <section id="how-it-works" className="getting-started" aria-label="How CareCircle works">
+          <div>
+            <span className="eyebrow">START SMALL</span>
+            <h2>
+              From family chat
+              <br />
+              to a shared plan.
             </h2>
           </div>
-          <article>
-            <Check size={23} />
-            <h3>Know who’s doing what.</h3>
-            <p>Shared tasks with clear ownership. Claim a responsibility or ask for a hand.</p>
-          </article>
-          <article>
-            <Users size={24} />
-            <h3>See where help is needed.</h3>
-            <p>Spot unassigned tasks and missing rides before they slip through the cracks.</p>
-          </article>
-          <article>
-            <Heart size={24} />
-            <h3>Share the everyday.</h3>
-            <p>A kind, neutral view of the week, with room for everyone’s contribution.</p>
-          </article>
-        </section>
-        <section className="landing-features" aria-label="How CareCircle works">
-          <div>
-            <h2>From family chat to a shared plan.</h2>
-          </div>
-          <article>
-            <h3>1. Create a circle</h3>
-            <p>Name your shared space and the person you care for.</p>
-          </article>
-          <article>
-            <h3>2. Invite your family</h3>
-            <p>Create a private invitation link and share it with each person.</p>
-          </article>
-          <article>
-            <h3>3. Share the work</h3>
-            <p>Assign tasks, arrange rides and leave notes when things are done.</p>
-          </article>
+          <ol>
+            <li>
+              <span>1</span>
+              <div>
+                <h3>Create your circle</h3>
+                <p>Name your private space and the person you’re caring for.</p>
+              </div>
+            </li>
+            <li>
+              <span>2</span>
+              <div>
+                <h3>Bring your people in</h3>
+                <p>Share a private invitation link with each family member or friend.</p>
+              </div>
+            </li>
+            <li>
+              <span>3</span>
+              <div>
+                <h3>Take the next small step</h3>
+                <p>Add a responsibility, plan a visit, or offer a ride.</p>
+              </div>
+            </li>
+          </ol>
         </section>
         <section className="landing-bottom">
-          <span aria-hidden="true">✳</span>
-          <h2>You don’t have to do it all.</h2>
-          <p>Start with the people who care.</p>
+          <span className="eyebrow">A LITTLE COORDINATION. A LOT OF CARE.</span>
+          <h2>
+            You don’t have to carry
+            <br />
+            all the details.
+          </h2>
           <Link href="/register" className="btn primary">
-            Create your care circle <ArrowRight size={16} />
+            Create your care circle <ArrowRight size={18} />
+          </Link>
+          <Link href="/demo" className="landing-bottom-demo">
+            Or explore the demo first
           </Link>
         </section>
       </main>
       <footer className="landing-footer">
         <Logo small />
         <Safety />
-        <span>Made for the everyday acts of love.</span>
+        <Link href="/help">
+          Privacy & help <ArrowUpRight size={14} />
+        </Link>
       </footer>
     </div>
   );
