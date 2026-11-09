@@ -385,6 +385,12 @@ test('planner keeps the date compact and prioritizes help requests on a phone', 
   expect((await page.locator('.day-stamp').boundingBox())!.width).toBeLessThan(80);
   await page.screenshot({ path: 'docs/screenshots/redesign-overview-desktop.png' });
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(async () => {
+      const sidebar = (await page.locator('.sidebar').boundingBox())!;
+      return sidebar.x + sidebar.width;
+    })
+    .toBeLessThanOrEqual(1);
   const help = page.locator('.needs-panel');
   await expect(help).toBeVisible();
   expect((await help.boundingBox())!.y).toBeLessThan(
