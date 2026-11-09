@@ -6,16 +6,19 @@ import {
   Car,
   Hand,
   AlertCircle,
-  Sparkles,
-  Leaf,
+  CalendarDays,
+  FileText,
+  Plus,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { CircleData, Task, Appointment } from '@/types/domain';
 import { Avatar, formatDate, type Mutation } from '@/components/ui/primitives';
 import { detectGaps, workload, fallbackSummary, active } from '@/features/summaries/rules';
+import { calendarEvents, dayKey } from '@/features/circles/calendar';
 import { TaskList } from '@/components/tasks/task-list';
 import { AppointmentList } from '@/components/appointments/appointment-list';
 import { api } from '@/lib/api';
+
 export function Dashboard({
   data,
   userId,
@@ -39,205 +42,236 @@ export function Dashboard({
   demo: boolean;
   pending?: boolean;
 }) {
+  const now = new Date(),
+    today = dayKey(now);
   const gaps = detectGaps(data.tasks, data.appointments, data.completions);
   const [showAll, setShowAll] = useState(false);
-  const ordered = [...gaps].sort(
-    (a, b) =>
-      [
-        'help',
-        'transportation',
-        'overdue',
-        'recurring_missed',
-        'unassigned',
-        'unacknowledged',
-      ].indexOf(a.kind) -
-      [
-        'help',
-        'transportation',
-        'overdue',
-        'recurring_missed',
-        'unassigned',
-        'unacknowledged',
-      ].indexOf(b.kind),
-  );
-  const unique = [
-    ...new Map([...ordered].reverse().map((g) => [g.resourceId, g])).values(),
-  ].reverse();
-  const attention = showAll ? unique : unique.slice(0, 3);
-  const today = new Date().toLocaleDateString('en-CA');
+  const priority = [
+    'help',
+    'transportation',
+    'overdue',
+    'recurring_missed',
+    'unassigned',
+    'unacknowledged',
+  ];
+  const ordered = [...gaps].sort((a, b) => priority.indexOf(a.kind) - priority.indexOf(b.kind));
+  const byResource = new Map<string, (typeof gaps)[number]>();
+  for (const gap of ordered)
+    if (!byResource.has(gap.resourceId)) byResource.set(gap.resourceId, gap);
+  const unique = [...byResource.values()];
+  const attention = showAll ? unique : unique.slice(0, 2);
   const dueToday = data.tasks.filter(
-    (t) => active(t) && t.due_at && new Date(t.due_at).toLocaleDateString('en-CA') === today,
+    (t) => active(t) && t.due_at && dayKey(t.due_at) === today,
   ).length;
-  const [summary, setSummary] = useState<ReturnType<typeof fallbackSummary> | null>(null),
-    [busy, setBusy] = useState(false),
+  const events = calendarEvents(data);
+  const agenda = events.filter((e) => e.kind !== 'completed' && dayKey(e.at) === today);
+  const monday = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - ((now.getDay() + 6) % 7),
+    12,
+  );
+  const week = Array.from(
+    { length: 7 },
+    (_, i) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i, 12),
+  );
+  const completed = data.completions
+    .filter((c) => !c.undone_at)
+    .slice()
+    .sort((a, b) => b.completed_at.localeCompare(a.completed_at))
+    .slice(0, 3);
+  const [summary, setSummary] = useState<ReturnType<typeof fallbackSummary> | null>(null);
+  const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
   return (
-    <>
-      <div className="welcome">
-        <div>
-          <div className="eyebrow">A LITTLE TEAMWORK. A LOT OF CARE.</div>
+    <div className="care-planner">
+      <div className="welcome planner-welcome">
+        <div className="day-stamp" aria-hidden="true">
+          <span>{now.toLocaleDateString('en-US', { month: 'short' })}</span>
+          <strong>{now.getDate()}</strong>
+        </div>
+        <div className="planner-intro">
+          <div className="eyebrow">
+            {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+          </div>
           <h1>Today’s care</h1>
           <p>
-            Here’s what’s happening with{' '}
-            {data.circle.care_recipients?.[0]?.preferred_name || 'your family'}’s care today.
+            A shared plan for {data.circle.care_recipients?.[0]?.preferred_name || 'your family'}.
           </p>
         </div>
-        <div className="circle-people">
-          <div className="avatar-stack">
-            {data.members.slice(0, 4).map((m) => (
-              <Avatar key={m.user_id} name={m.profiles.display_name} />
-            ))}
-          </div>
-          <span>{data.members.length} people, one circle</span>
-        </div>
+        <button
+          className="btn secondary planner-calendar-link"
+          onClick={() => onNavigate('calendar')}
+        >
+          <CalendarDays size={18} /> Open calendar
+        </button>
       </div>
-      <section className="care-note">
-        <div className="note-icon">
-          <Leaf size={24} />
-        </div>
-        <div>
-          <strong>You don’t have to do it all.</strong>
-          <p>Every small act of care adds up. Thank you for showing up for each other.</p>
-        </div>
-        <span className="note-flower" aria-hidden="true">
-          ✳
-        </span>
-      </section>
-      <div className="stats-grid">
+
+      <nav className="day-signals" aria-label="Care priorities">
         <button
           onClick={() =>
             document.getElementById('attention')?.scrollIntoView({ behavior: 'smooth' })
           }
         >
-          <span className="stat-icon peach">
-            <AlertCircle size={21} />
-          </span>
-          <span>
-            <strong>{new Set(gaps.map((g) => g.resourceId)).size}</strong>
-            <small>Need attention</small>
-          </span>
+          <strong>{unique.length}</strong>
+          <span>Need attention</span>
           <ArrowUpRight size={16} />
         </button>
         <button onClick={() => onNavigate('tasks', 'today')}>
-          <span className="stat-icon lavender">
-            <Check size={21} />
-          </span>
-          <span>
-            <strong>{dueToday}</strong>
-            <small>Due today</small>
-          </span>
+          <strong>{dueToday}</strong>
+          <span>Due today</span>
           <ArrowUpRight size={16} />
         </button>
         <button onClick={() => onNavigate('tasks', 'unassigned')}>
-          <span className="stat-icon sage">
-            <Hand size={21} />
-          </span>
-          <span>
-            <strong>{data.tasks.filter((t) => active(t) && !t.assigned_to).length}</strong>
-            <small>Ready to claim</small>
-          </span>
+          <strong>{data.tasks.filter((t) => active(t) && !t.assigned_to).length}</strong>
+          <span>Ready to claim</span>
           <ArrowUpRight size={16} />
         </button>
         <button onClick={() => onNavigate('appointments', 'rides')}>
-          <span className="stat-icon cream">
-            <Car size={21} />
-          </span>
-          <span>
-            <strong>{gaps.filter((g) => g.kind === 'transportation').length}</strong>
-            <small>Rides needed</small>
-          </span>
+          <strong>{gaps.filter((g) => g.kind === 'transportation').length}</strong>
+          <span>Rides needed</span>
           <ArrowUpRight size={16} />
         </button>
-      </div>
-      <section id="attention" className="attention-section">
-        <div className="section-title">
-          <h2>
-            A little attention needed{' '}
-            <span className="count warm">{new Set(gaps.map((g) => g.resourceId)).size}</span>
-          </h2>
-          {unique.length > 3 ? (
-            <button className="text-btn" onClick={() => setShowAll(!showAll)}>
-              {showAll ? 'Show less' : `View all ${unique.length}`}
-            </button>
-          ) : (
-            <span>Let’s close the gaps, together.</span>
-          )}
-        </div>
-        <div className="attention-grid">
-          {attention.map((g) => {
-            const task = data.tasks.find((t) => t.id === g.resourceId),
-              appointment = data.appointments.find((a) => a.id === g.resourceId);
-            const transport = g.kind === 'transportation',
-              help = task?.help_requested;
-            return (
-              <article
-                className={`attention-card ${transport ? 'purple' : help ? 'pink' : 'orange'}`}
-                key={g.id}
-              >
-                <div className="attention-label">
-                  {transport ? (
-                    <Car size={15} />
-                  ) : help ? (
-                    <Hand size={15} />
-                  ) : (
-                    <AlertCircle size={15} />
-                  )}
-                  <span>
-                    {transport
-                      ? 'RIDE NEEDED'
-                      : help
-                        ? 'A HAND WOULD HELP'
-                        : g.kind.replaceAll('_', ' ').toUpperCase()}
-                  </span>
-                  <span className="tiny-dot" />
-                </div>
-                <h3>{g.title}</h3>
-                <p>
-                  {transport && appointment
-                    ? formatDate(appointment.starts_at, {
-                        weekday: 'short',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: 'numeric',
-                        minute: '2-digit',
-                      })
-                    : g.detail}
-                </p>
-                <button
-                  disabled={pending}
-                  onClick={() =>
-                    transport
-                      ? void mutate(`appointments/${g.resourceId}/transportation`, 'POST', {})
-                      : task && !task.assigned_to
-                        ? void mutate(`tasks/${task.id}/claim`, 'POST', {})
-                        : task
-                          ? onTask(task)
-                          : appointment && onAppointment(appointment)
-                  }
-                >
-                  {transport
-                    ? 'I can drive'
-                    : task && !task.assigned_to
-                      ? 'Claim this task'
-                      : 'View responsibility'}
-                  <ArrowRight size={15} />
-                </button>
-              </article>
-            );
-          })}
-          {!attention.length && (
-            <div className="all-clear">
-              <Check size={22} />
+      </nav>
+
+      <div className="planner-layout">
+        <div className="planner-main">
+          <section id="attention" className="needs-panel panel">
+            <div className="panel-heading">
               <div>
-                <h3>All caught up</h3>
-                <p>No responsibility gaps right now. Take a moment for yourself.</p>
+                <span className="section-kicker">LET’S CLOSE THE GAPS</span>
+                <h2>
+                  Needs a hand <span className="count warm">{unique.length}</span>
+                </h2>
               </div>
+              <Hand size={20} />
             </div>
-          )}
-        </div>
-      </section>
-      <div className="dashboard-columns">
-        <div className="main-column">
+            <div className="needs-list">
+              {attention.map((gap) => {
+                const task = data.tasks.find((t) => t.id === gap.resourceId),
+                  appointment = data.appointments.find((a) => a.id === gap.resourceId);
+                const transport = gap.kind === 'transportation';
+                return (
+                  <article className="need-row" key={gap.id}>
+                    <div className="need-label">
+                      {transport ? <Car size={15} /> : <AlertCircle size={15} />}
+                      <span>
+                        {transport
+                          ? 'Ride needed'
+                          : task?.help_requested
+                            ? 'Help requested'
+                            : gap.kind.replaceAll('_', ' ')}
+                      </span>
+                    </div>
+                    <h3>{gap.title}</h3>
+                    <p>
+                      {transport && appointment
+                        ? formatDate(appointment.starts_at, {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: 'numeric',
+                            minute: '2-digit',
+                          })
+                        : gap.detail}
+                    </p>
+                    <button
+                      className="text-btn"
+                      disabled={pending}
+                      onClick={() =>
+                        transport
+                          ? void mutate(`appointments/${gap.resourceId}/transportation`, 'POST', {})
+                          : task && !task.assigned_to
+                            ? void mutate(`tasks/${task.id}/claim`, 'POST', {})
+                            : task
+                              ? onTask(task)
+                              : appointment && onAppointment(appointment)
+                      }
+                    >
+                      {transport
+                        ? 'I can drive'
+                        : task && !task.assigned_to
+                          ? 'Claim this task'
+                          : 'View responsibility'}
+                      <ArrowRight size={15} />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+            {!attention.length && (
+              <div className="all-clear">
+                <Check size={22} />
+                <div>
+                  <h3>All caught up</h3>
+                  <p>No responsibility gaps right now.</p>
+                </div>
+              </div>
+            )}
+            {unique.length > 2 && (
+              <button className="planner-list-link" onClick={() => setShowAll(!showAll)}>
+                {showAll ? 'Show less' : `View all ${unique.length}`}
+                <ArrowRight size={16} />
+              </button>
+            )}
+          </section>
+          <section className="panel day-agenda" aria-label="Today's shared schedule">
+            <div className="panel-heading">
+              <div>
+                <span className="section-kicker">THE DAY AHEAD</span>
+                <h2>On the schedule</h2>
+              </div>
+              <span className="agenda-total">
+                {agenda.length} {agenda.length === 1 ? 'item' : 'items'}
+              </span>
+            </div>
+            {agenda.map((event) => {
+              const task = data.tasks.find((t) => t.id === event.resourceId);
+              const appointment = data.appointments.find((a) => a.id === event.resourceId);
+              const member = data.members.find((m) => m.user_id === event.memberId);
+              return (
+                <div className="agenda-row" key={event.id}>
+                  <time dateTime={event.at}>
+                    {formatDate(event.at, { hour: 'numeric', minute: '2-digit' })}
+                  </time>
+                  <span className={`agenda-marker ${event.kind}`} aria-hidden="true" />
+                  <div className="agenda-description">
+                    <span className="agenda-kind">
+                      {event.kind === 'appointment' ? 'Appointment' : 'Responsibility'}
+                    </span>
+                    <button
+                      className="title-button"
+                      onClick={() =>
+                        event.kind === 'appointment'
+                          ? appointment && onAppointment(appointment)
+                          : task && onTask(task)
+                      }
+                    >
+                      {event.title}
+                    </button>
+                    <span className="agenda-person">
+                      {member?.profiles.display_name || 'No one assigned yet'}
+                    </span>
+                  </div>
+                  {member && <Avatar name={member.profiles.display_name} size="small" />}
+                </div>
+              );
+            })}
+            {!agenda.length && (
+              <div className="agenda-empty">
+                <CalendarDays size={24} />
+                <h3>Nothing scheduled today</h3>
+                <p>Use this space to plan a visit or a small act of help.</p>
+                <button className="text-btn" onClick={onNewTask}>
+                  <Plus size={16} /> Add a task
+                </button>
+              </div>
+            )}
+            <button className="planner-list-link" onClick={() => onNavigate('calendar')}>
+              See the full calendar <ArrowRight size={17} />
+            </button>
+          </section>
+
           <TaskList
             data={data}
             userId={userId}
@@ -248,48 +282,61 @@ export function Dashboard({
             filter="mine"
             pending={pending}
           />
-          <div className="lower-grid">
-            <section className="panel completed-panel">
-              <div className="panel-heading">
+
+          <section className="panel completed-panel">
+            <div className="panel-heading">
+              <div>
+                <span className="section-kicker">THE SMALL WINS</span>
                 <h2>Recently completed</h2>
-                <span className="completed-icon">
-                  <Check size={16} />
-                </span>
               </div>
-              {data.completions
-                .slice(-3)
-                .reverse()
-                .map((c, i) => {
-                  const t = data.tasks.find((t) => t.id === c.task_id),
-                    m = data.members.find((m) => m.user_id === c.completed_by);
-                  return (
-                    <div className="completion-row" key={i}>
-                      <span className="small-check">
-                        <Check size={12} />
-                      </span>
-                      <div>
-                        <strong>{t?.title || 'Completed responsibility'}</strong>
-                        <p>
-                          {m?.profiles.display_name.split(' ')[0] || 'Circle member'} ·{' '}
-                          {formatDate(c.completed_at)}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              {!data.completions.length && (
-                <p className="subtle padded">The small wins will show up here.</p>
-              )}
-            </section>
-            <section className="summary-panel">
-              <Sparkles size={21} />
-              <h2>Your circle, at a glance</h2>
-              <p>A quick recap of what’s done and what’s next.</p>
+              <Check size={19} />
+            </div>
+            {completed.map((c) => {
+              const task = data.tasks.find((t) => t.id === c.task_id);
+              const member = data.members.find((m) => m.user_id === c.completed_by);
+              return (
+                <button
+                  className="completion-row"
+                  key={c.id || c.completed_at}
+                  disabled={!task}
+                  onClick={() => task && onTask(task)}
+                  aria-label={`Open completed task ${task?.title || 'Completed responsibility'}`}
+                >
+                  <span className="small-check">
+                    <Check size={14} />
+                  </span>
+                  <span>
+                    <strong>{task?.title || 'Completed responsibility'}</strong>
+                    <small>
+                      {member?.profiles.display_name || 'Circle member'} ·{' '}
+                      {formatDate(c.completed_at)}
+                    </small>
+                  </span>
+                  <ArrowUpRight size={16} />
+                </button>
+              );
+            })}
+            {!completed.length && (
+              <p className="subtle padded">Completed responsibilities will appear here.</p>
+            )}
+          </section>
+
+          <details className="daily-brief">
+            <summary>
+              <FileText size={19} />
+              <span>
+                <strong>Your daily brief</strong>
+                <small>A recap of what’s done and what needs a hand.</small>
+              </span>
+              <Plus size={18} />
+            </summary>
+            <div className="daily-brief-content">
               <button
-                className="text-btn"
+                className="btn secondary"
                 disabled={busy}
                 onClick={async () => {
                   setBusy(true);
+                  setError('');
                   try {
                     setSummary(
                       demo
@@ -305,28 +352,50 @@ export function Dashboard({
                   }
                 }}
               >
-                {busy ? 'Preparing…' : 'Create daily summary'}
-                <ArrowRight size={15} />
+                {busy ? 'Preparing…' : 'Create daily summary'} <ArrowRight size={16} />
               </button>
               {summary && (
                 <div className="summary-result">
-                  <strong>Facts</strong>
+                  <strong>What’s happening</strong>
                   <p>{summary.facts}</p>
-                  <strong>Suggestion</strong>
+                  <strong>A suggestion</strong>
                   <p>{summary.suggestions}</p>
-                  <small>
-                    {summary.source === 'deterministic'
-                      ? 'Deterministic summary'
-                      : 'AI-assisted suggestion'}{' '}
-                    · No records changed
-                  </small>
+                  <small>No responsibilities have been changed.</small>
                 </div>
               )}
               {error && <p role="alert">{error}</p>}
-            </section>
-          </div>
+            </div>
+          </details>
         </div>
-        <aside className="right-column">
+
+        <aside className="planner-rail" aria-label="Circle coordination">
+          <section className="week-overview panel" aria-label="This week at a glance">
+            <div className="panel-heading">
+              <div>
+                <span className="section-kicker">YOUR WEEK</span>
+                <h2>{now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</h2>
+              </div>
+              <CalendarDays size={18} />
+            </div>
+            <div className="week-days">
+              {week.map((day) => (
+                <button
+                  key={dayKey(day)}
+                  className={dayKey(day) === today ? 'is-today' : ''}
+                  aria-current={dayKey(day) === today ? 'date' : undefined}
+                  aria-label={`Open calendar for ${day.toLocaleDateString('en-US', { dateStyle: 'full' })}`}
+                  onClick={() => onNavigate('calendar', dayKey(day))}
+                >
+                  <span>{day.toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                  <strong>{day.getDate()}</strong>
+                  <i
+                    className={events.some((e) => dayKey(e.at) === dayKey(day)) ? 'has-events' : ''}
+                  />
+                </button>
+              ))}
+            </div>
+          </section>
+
           <AppointmentList
             data={data}
             mutate={mutate}
@@ -335,60 +404,48 @@ export function Dashboard({
             compact
             pending={pending}
           />
-          <Workload data={data} />
+          <Workload data={data} onView={() => onNavigate('members')} />
         </aside>
       </div>
-    </>
+    </div>
   );
 }
-export function Workload({ data }: { data: CircleData }) {
-  const w = workload(data.tasks, data.appointments, data.members, data.completions);
+
+export function Workload({ data, onView }: { data: CircleData; onView?: () => void }) {
+  const counts = workload(data.tasks, data.appointments, data.members, data.completions);
   return (
     <section className="panel workload-panel">
       <div className="panel-heading">
         <div>
-          <h2>Sharing the care</h2>
+          <span className="section-kicker">SHARING THE CARE</span>
+          <h2>People in your circle</h2>
           <p>This week · Mon–Sun (your time zone)</p>
         </div>
-        <span className="badge soft">Weekly</span>
       </div>
-      <div className="workload-legend">
-        <span>
-          <i className="legend-assigned" /> Assigned
-        </span>
-        <span>
-          <i className="legend-completed" /> Completed
-        </span>
-      </div>
-      {w.members.map((m) => (
-        <div className="workload-person" key={m.id}>
-          <div className="workload-name">
-            <Avatar name={m.name} size="small" />
-            <span>{m.name.split(' ')[0]}</span>
-            <small>
-              {m.assigned} assigned · {m.completed} done
-            </small>
+      <div className="people-ledger">
+        {counts.members.map((member) => (
+          <div className="person-ledger-row" key={member.id}>
+            <Avatar name={member.name} />
+            <div>
+              <strong>{member.name}</strong>
+              <span>
+                {member.assigned} assigned · {member.completed} done
+              </span>
+              <small>
+                {member.overdue} overdue · {member.appointments} visits
+              </small>
+            </div>
           </div>
-          <div
-            className="workload-track"
-            role="img"
-            aria-label={`${m.name}: ${m.assigned} assigned, ${m.completed} completed, ${m.overdue} overdue, ${m.appointments} appointments`}
-          >
-            <span style={{ width: `${Math.min(100, m.assigned * 13)}%` }} />
-            <i style={{ width: `${Math.min(100, m.completed * 13)}%` }} />
-          </div>
-          <p className="workload-details">
-            {m.overdue} overdue · {m.appointments} appointment responsibilities
-          </p>
-        </div>
-      ))}
-      <div className="unassigned-note">
-        {w.unassigned} {w.unassigned === 1 ? 'task is' : 'tasks are'} still waiting for an owner
+        ))}
       </div>
       <p className="workload-disclaimer">
-        Every contribution matters. Task counts do not measure the full emotional or physical burden
-        of caregiving.
+        Task counts are a partial view. Every contribution matters.
       </p>
+      {onView && (
+        <button className="planner-list-link" onClick={onView}>
+          See everyone <ArrowRight size={16} />
+        </button>
+      )}
     </section>
   );
 }

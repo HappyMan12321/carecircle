@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, Menu, ChevronRight } from 'lucide-react';
+import { Bell, Menu, ChevronRight, Plus } from 'lucide-react';
 import { Avatar } from '@/components/ui/primitives';
 import { autoRefresh } from '@/lib/auto-refresh';
 import { api } from '@/lib/api';
@@ -10,14 +10,18 @@ export function WorkspaceTopbar({
   setMobile,
   view,
   person,
+  circleName,
   demo,
   onError,
+  onCreate,
 }: {
   setMobile: (v: boolean) => void;
   view: string;
   person: string;
+  circleName?: string;
   demo: boolean;
   onError: (v: string) => void;
+  onCreate?: () => void;
 }) {
   const [notifications, setNotifications] = useState<Notification[] | null>(null),
     [notificationOpen, setNotificationOpen] = useState(false),
@@ -58,7 +62,7 @@ export function WorkspaceTopbar({
         >
           <Menu size={21} />
         </button>
-        <span>Your shared space</span>
+        <span title={circleName}>{circleName || 'CareCircle'}</span>
         <ChevronRight size={13} />
         <strong>
           {view === 'overview'
@@ -69,6 +73,16 @@ export function WorkspaceTopbar({
         </strong>
       </div>
       <div className="topbar-actions">
+        {onCreate && (
+          <button
+            className="btn primary workspace-create"
+            aria-label={view === 'appointments' ? 'Create an appointment' : 'Create a task'}
+            onClick={onCreate}
+          >
+            <Plus size={18} />
+            <span>{view === 'appointments' ? 'New appointment' : 'New task'}</span>
+          </button>
+        )}
         <span className="topbar-date">
           {new Date().toLocaleDateString('en-US', {
             weekday: 'short',

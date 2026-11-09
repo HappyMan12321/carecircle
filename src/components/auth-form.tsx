@@ -36,17 +36,18 @@ export function AuthForm({
           <Logo />
         </Link>
         <div>
-          <span className="auth-flower" aria-hidden="true">
-            ✳
-          </span>
+          <span className="eyebrow">THE EVERYDAY, SHARED.</span>
           <h2>
-            No one should
+            A little less
             <br />
-            have to care
-            <br />
-            <em>alone.</em>
+            to carry.
           </h2>
-          <p>Share the everyday. Make room for each other.</p>
+          <p>Keep the people you love and the practical details in one place.</p>
+          <ul className="auth-promises">
+            <li>Clear responsibilities</li>
+            <li>Visits and rides, planned</li>
+            <li>Updates everyone can find</li>
+          </ul>
           <span className="auth-private">
             <Shield size={16} /> Your family’s space stays private.
           </span>
@@ -73,8 +74,8 @@ export function AuthForm({
           </p>
           {!configured && (
             <div className="setup-note">
-              <strong>Your private workspace is almost ready.</strong>
-              <p>Connect Supabase using the project’s setup guide to enable accounts.</p>
+              <strong>Account sign-in is temporarily unavailable.</strong>
+              <p>You can still explore the fictional demo while account access is unavailable.</p>
               <Link href="/demo">
                 Explore the fictional demo <ArrowRight size={14} />
               </Link>

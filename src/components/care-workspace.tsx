@@ -59,12 +59,14 @@ export function CareWorkspace({
     if (!draft.discard()) return;
     setMobile(false);
     if (demo)
-      router.push(`/demo?view=${next}${filter ? `&filter=${encodeURIComponent(filter)}` : ''}`);
+      router.push(
+        `/demo?view=${next}${filter ? `&${next === 'calendar' ? 'date' : 'filter'}=${encodeURIComponent(filter)}` : ''}`,
+      );
     else
       router.push(
         next === 'settings'
           ? '/settings'
-          : `/circles/${data?.circle.id}${next === 'overview' ? '' : `/${next}`}${filter ? `?filter=${encodeURIComponent(filter)}` : ''}`,
+          : `/circles/${data?.circle.id}${next === 'overview' ? '' : `/${next}`}${filter ? `?${next === 'calendar' ? 'date' : 'filter'}=${encodeURIComponent(filter)}` : ''}`,
       );
   }
   const person =
@@ -94,8 +96,16 @@ export function CareWorkspace({
           setMobile={setMobile}
           view={view}
           person={person}
+          circleName={data?.circle.name}
           demo={demo}
           onError={state.setError}
+          onCreate={
+            data &&
+            ['overview', 'tasks', 'appointments'].includes(view) &&
+            (view !== 'appointments' || data.role === 'owner')
+              ? () => (view === 'appointments' ? setAppointmentModal('new') : setTaskModal('new'))
+              : undefined
+          }
         />
         {feedback && (
           <div className="toast" role="status">
@@ -134,7 +144,7 @@ export function CareWorkspace({
               <span role={state.refreshError ? 'alert' : undefined}>
                 {state.refreshError ||
                   (state.updatedAt
-                    ? `Updated ${new Date(state.updatedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · Checks every 30 seconds`
+                    ? `Updated ${new Date(state.updatedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`
                     : 'Checking for updates…')}
               </span>
               <button className="text-btn" disabled={pending} onClick={() => void state.load()}>
@@ -208,15 +218,6 @@ export function CareWorkspace({
                               : 'A shared space that works for your family.'}
                     </p>
                   </div>
-                  {view === 'tasks' ? (
-                    <button className="btn primary" onClick={() => setTaskModal('new')}>
-                      <Plus size={17} /> New task
-                    </button>
-                  ) : view === 'appointments' && data.role === 'owner' ? (
-                    <button className="btn primary" onClick={() => setAppointmentModal('new')}>
-                      <Plus size={17} /> Add appointment
-                    </button>
-                  ) : null}
                 </div>
               )}
               {view === 'overview' && (
@@ -309,19 +310,6 @@ export function CareWorkspace({
           )}
         </main>
       </div>
-      {data &&
-        ['overview', 'tasks', 'appointments'].includes(view) &&
-        (view !== 'appointments' || data.role === 'owner') && (
-          <button
-            className="floating-add"
-            aria-label={view === 'appointments' ? 'Create an appointment' : 'Create a task'}
-            onClick={() =>
-              view === 'appointments' ? setAppointmentModal('new') : setTaskModal('new')
-            }
-          >
-            <Plus size={24} />
-          </button>
-        )}
       <ResourceDialogs
         key={`${typeof taskModal === 'object' ? taskModal?.id : taskModal}-${typeof appointmentModal === 'object' ? appointmentModal?.id : appointmentModal}`}
         data={data}

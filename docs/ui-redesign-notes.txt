@@ -1,0 +1,20 @@
+CareCircle planner redesign — November 8, 2026
+
+References inspected
+- Things: https://culturedcode.com/things/ and /things/features/. Lesson: clear daily focus, restrained navigation, readable task hierarchy.
+- Basecamp: https://basecamp.com/features. Lesson: distinct places for responsibilities, dates and shared updates; direct everyday actions.
+- CaringBridge: https://www.caringbridge.org/. Lesson: human care-oriented language and an approachable, practical tone. Its old /how-it-works URL returned 404, so the current homepage was reviewed instead.
+No external brand assets, screenshots or customer content are copied into the product.
+
+Design decisions
+- Forest navigation rail, off-white working canvas, legible type, thin rules and a limited set of functional surfaces.
+- Date-led overview, inline priority links, help requests first, shared daily agenda, useful week links, and a neutral people ledger. No pastel metric-card grid, decorative encouragement banner, sparkles or floating add button.
+- One labelled create action in the header; direct Active/Mine/Unassigned/Completed task views; clickable completion history that excludes undone records.
+- Responsive profile rows pair initials with the name and preserve clear member-management controls.
+- Calendar agenda and updates use separated rows; forms, dialogs, attachments and sign-in share the same typography, spacing and contrast.
+- The public page shows an actual production-build screenshot of the fictional demo, linked to the interactive demo, rather than an abstract illustration or fabricated product screen.
+- Existing permissions, private attachment handling, password visibility, draft warnings, invitation continuation, URLs and database rules remain. No schema change or real family data is required.
+
+Verification
+Production build, formatting, lint, 60 unit/API checks, 23 PostgreSQL/RLS checks and 33 browser workflows passed. One opt-in hosted two-user workflow was skipped because no disposable hosted test project is configured. Responsive checks exercise 15 routes at six widths (90 route/width combinations). Added checks cover week/date navigation, task-view persistence, phone help priority, compact date layout, accessible create controls, undo-aware recent completions, sign-in contrast and the real product screenshot. No real family records were changed.
+Hosted CI/deployment checks are recorded separately in the launch status after release.

@@ -94,7 +94,7 @@ export function WorkspaceSidebar({
         </div>
         <ChevronDown size={14} />
       </div>
-      <div className="nav-caption">YOUR SHARED SPACE</div>
+      <div className="nav-caption">YOUR CARE PLANNER</div>
       <nav aria-label="Main navigation">
         {nav.map((n) => (
           <button
@@ -116,6 +116,7 @@ export function WorkspaceSidebar({
       <div className="sidebar-bottom">
         <button
           className={`nav-item ${view === 'settings' ? 'active' : ''}`}
+          aria-current={view === 'settings' ? 'page' : undefined}
           onClick={() => navigate('settings')}
         >
           <Settings size={18} /> Settings

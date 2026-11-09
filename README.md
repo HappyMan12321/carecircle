@@ -20,6 +20,10 @@ npm run dev
 
 Open <http://localhost:3000> or <http://localhost:3000/demo>. The demo uses browser storage under `carecircle-demo-v1`; it never sends demo records to Supabase. Private routes never fall back to fictional data.
 
+## Care planner design
+
+The date-led overview puts open help requests before the shared daily agenda, with direct week links and a neutral view of each member’s responsibilities. Task views have persistent Active, Mine, Unassigned and Completed tabs. Forest navigation, larger readable controls and divided rows carry through calendar, profiles, settings and account screens. The public homepage shows the actual fictional demo. Research and decisions are in `docs/ui-redesign-notes.txt`.
+
 ## Feature checklist
 
 - [x] Responsive landing page, dashboard, tasks, appointments, family, activity, and settings
