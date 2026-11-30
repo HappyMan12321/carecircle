@@ -177,12 +177,12 @@ export function AuthForm({
                               }
                             : {}),
                         };
-                const result = await api<{ message?: string; next?: string | null }>(
-                  `auth/${action}`,
-                  'POST',
-                  body,
-                );
-                if (mode === 'login') {
+                const result = await api<{
+                  message?: string;
+                  next?: string | null;
+                  signed_in?: boolean;
+                }>(`auth/${action}`, 'POST', body);
+                if (mode === 'login' || (mode === 'register' && result.signed_in)) {
                   window.location.assign(
                     params.get('next') ? destination : authDestination(result.next),
                   );

@@ -4,7 +4,7 @@ A little coordination. A lot of care.
 
 CareCircle is a private family workspace for everyday responsibilities: shared tasks, appointments, transportation, coordination updates, and a neutral view of the week. It helps families notice gaps that disappear in group chats and calendars.
 
-**Live app:** [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app) · [Fictional demo](https://carecircle-plum.vercel.app/demo) · [Private GitHub repository](https://github.com/HappyMan12321/carecircle). The production build and public/private-route smoke checks pass. Supabase is connected with all 11 application tables protected by RLS. Email verification is enabled, and Brevo SMTP plus confirmation/recovery templates are configured. The user confirmed email verification, sign-in, password recovery, membership, shared tasks, transportation gaps, and workload updates. The hosted two-user test requires a separate disposable Supabase project.
+**Live app:** [carecircle-plum.vercel.app](https://carecircle-plum.vercel.app) · [Fictional demo](https://carecircle-plum.vercel.app/demo) · [Private GitHub repository](https://github.com/HappyMan12321/carecircle). The production build and public/private-route smoke checks pass. Supabase is connected with all 11 application tables protected by RLS. Email/password sign-up supports immediate access with Supabase Confirm email temporarily disabled; Brevo SMTP and confirmation/recovery templates remain available. The user confirmed email verification, sign-in, password recovery, membership, shared tasks, transportation gaps, and workload updates. The hosted two-user test requires a separate disposable Supabase project.
 
 [![CI](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml/badge.svg)](https://github.com/HappyMan12321/carecircle/actions/workflows/ci.yml)
 
@@ -57,7 +57,7 @@ Circle owners can delete a task directly from its details or edit view. Confirma
 
 Password fields start hidden and have an accessible Show/Hide control. Dashboard cards open URL-backed Today, Unassigned, or Rides needed filters, including after reload/back navigation. Task text and controls are larger, narrow screens use readable responsibility cards, and quick-action errors remain inside their dialog with the draft intact.
 
-Invitations retain their return destination through registration, sign-in, and email confirmation. A strictly validated invitation navigation hint is carried in the user's Auth metadata so confirmation can open in another browser; it is cleared after acceptance or decline. The hint never authorizes membership: the existing verified-email, expiry, one-use and circle authorization checks still apply. Recovery links always continue to password reset.
+Invitations retain their return destination through registration, sign-in, and email confirmation. A strictly validated invitation navigation hint is carried in the user's Auth metadata so confirmation can open in another browser; it is cleared after acceptance or decline. The hint never authorizes membership: matching-email, expiry, one-use and circle authorization checks still apply. With Confirm email disabled, that email is self-asserted, not proof of inbox ownership; share invitation links only with the intended recipient. Recovery links always continue to password reset.
 
 For isolated local browser checks, `PLAYWRIGHT_PORT=3001 npm run test:e2e -- e2e/demo.spec.ts` uses a separate port. Set `PLAYWRIGHT_CHANNEL=chrome` to use an already-installed official Chrome browser; CI uses Playwright's bundled Chromium.
 
@@ -108,10 +108,10 @@ The application runtime does **not** need a service-role key. Never prefix serve
    npx supabase db push
    ```
 
-2. Enable email/password signups and **Confirm email**. Set minimum password length to 10. Configure SMTP for production; local Supabase mail remains test-only. Configure Auth rate limits and optional CAPTCHA in the provider dashboard.
+2. Enable email/password signups. **Confirm email** is temporarily off for immediate signup; re-enable it to restore inbox ownership verification. Set minimum password length to 10. Configure SMTP for production; local Supabase mail remains test-only. Configure Auth rate limits and optional CAPTCHA in the provider dashboard.
 3. Set Auth Site URL to your canonical app origin. Add exact redirect URLs for `/auth/callback`, `/auth/callback?next=/reset-password`, and `/auth/confirm`, for localhost and approved deployment origins.
 4. For robust email confirmation across browsers, set the confirmation email link template to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. For recovery use `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`. The PKCE callback is also implemented for the standard provider flow.
-5. Copy the URL and **publishable** key into `.env.local`. Restart the app. Register a fictional account, verify its email, and create a circle.
+5. Copy the URL and **publishable** key into `.env.local`. Restart the app. Register a fictional account and create a circle. If Confirm email is enabled, complete the email confirmation first.
 6. Create an invitation in **Your circle**, copy its link, and share it with the intended email owner. The link expires in 7 days. No email delivery service is required for invitations.
 
 `supabase/config.toml` provides local ports and email-confirmation settings. With Docker and Supabase CLI installed, `npx supabase start` and `npx supabase db reset` create a local database. `seed.sql` is intentionally empty. Never run a database reset on production.
@@ -183,4 +183,4 @@ Shared responsive rules adapt text, grids, forms and task cards to available con
 
 ### Everyday usability
 
-Task and appointment details open as readable summaries with explicit edit actions. Unsaved edits warn before dialog close, app links and page unload; they are not persisted as durable drafts. Notifications are checked automatically while the app is visible and link to relevant responsibility lists; reminders are in-app only. Invitation metadata persists in Your circle; tokens remain hashed, so owners replace an existing link rather than recover its raw value. Upcoming/Past appointment views, an agenda-first narrow calendar, local-week workload, viewer-zone daily summaries, linked readable activity, and `/help` support daily use. Registration provides confirmation/resend guidance and the new-password form requires an authenticated session.
+Task and appointment details open as readable summaries with explicit edit actions. Unsaved edits warn before dialog close, app links and page unload; they are not persisted as durable drafts. Notifications are checked automatically while the app is visible and link to relevant responsibility lists; reminders are in-app only. Invitation metadata persists in Your circle; tokens remain hashed, so owners replace an existing link rather than recover its raw value. Upcoming/Past appointment views, an agenda-first narrow calendar, local-week workload, viewer-zone daily summaries, linked readable activity, and `/help` support daily use. Registration opens the dashboard (or pending invitation) immediately when Supabase returns a session, and provides confirmation/resend guidance if email verification is restored. The new-password form requires an authenticated session.
