@@ -56,7 +56,7 @@ describe('safe authentication destinations', () => {
     );
   });
   it('stores only a strictly validated invitation hint at signup', async () => {
-    mocks.signUp.mockResolvedValue({ error: null });
+    mocks.signUp.mockResolvedValue({ data: { session: null }, error: null });
     await authService(
       'register',
       { email: 'fiction@example.invalid', password: 'fictional-password', next: invitation },
@@ -193,4 +193,48 @@ it('resends confirmation through the fixed app callback and rejects unexpected f
       'https://carecircle.example',
     ),
   ).rejects.toThrow();
+});
+
+describe('registration session handling', () => {
+  const input = {
+    email: 'fiction@example.invalid',
+    password: 'fictional-password',
+    display_name: 'Fictional Member',
+  };
+  it('opens the dashboard for an immediate session without exposing tokens', async () => {
+    mocks.signUp.mockResolvedValue({
+      data: { session: { access_token: 'private-test-token' } },
+      error: null,
+    });
+    expect(await authService('register', input, 'https://carecircle.example')).toEqual({
+      signed_in: true,
+      next: '/dashboard',
+    });
+  });
+  it('preserves the invitation destination without automatically accepting it', async () => {
+    mocks.signUp.mockResolvedValue({
+      data: { session: { access_token: 'private-test-token' } },
+      error: null,
+    });
+    expect(
+      await authService('register', { ...input, next: invitation }, 'https://carecircle.example'),
+    ).toEqual({ signed_in: true, next: invitation });
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it('retains confirmation guidance when email verification is restored', async () => {
+    mocks.signUp.mockResolvedValue({ data: { session: null }, error: null });
+    expect(await authService('register', input, 'https://carecircle.example')).toEqual({
+      signed_in: false,
+      message: 'Check your email to verify your account before signing in.',
+    });
+  });
+  it('does not report a signed-in account on provider failure', async () => {
+    mocks.signUp.mockResolvedValue({
+      data: { session: null },
+      error: { message: 'Duplicate account' },
+    });
+    await expect(authService('register', input, 'https://carecircle.example')).rejects.toThrow(
+      'Registration could not be completed',
+    );
+  });
 });

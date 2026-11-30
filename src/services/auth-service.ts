@@ -8,7 +8,7 @@ export async function authService(action: string, body: unknown, base: string) {
   const db = await database();
   if (action === 'register') {
     const input = authSchema.parse(body);
-    const { error } = await db.auth.signUp({
+    const { data, error } = await db.auth.signUp({
       email: input.email,
       password: input.password,
       options: {
@@ -25,7 +25,13 @@ export async function authService(action: string, body: unknown, base: string) {
         'Registration could not be completed. Try signing in or resetting your password.',
         400,
       );
-    return { message: 'Check your email to verify your account before signing in.' };
+    if (data?.session) {
+      return { signed_in: true, next: input.next || '/dashboard' };
+    }
+    return {
+      signed_in: false,
+      message: 'Check your email to verify your account before signing in.',
+    };
   }
   if (action === 'resend') {
     const { email } = z

@@ -77,3 +77,11 @@ Local verification: 50 unit/API tests, 23 PostgreSQL/RLS tests, and all eight us
 ## Care planner redesign — November 8, 2026
 
 Production build, lint, formatting, 60 unit/API checks, 23 PostgreSQL/RLS checks and 33 browser workflows pass. Fifteen routes are exercised at six widths (90 combinations), with avatar geometry and horizontal fit checks. Added regressions verify week-to-calendar navigation, persistent task tabs, phone help ordering, compact date layout, usable header creation, undo-aware completion recap and sign-in contrast. The homepage uses a real screenshot of fictional demo records. One opt-in hosted two-user test remains skipped. No schema, account permissions or real family records changed. Hosted CI and staged production verification are recorded in the release status.
+
+## Immediate email/password signup — November 29, 2026
+
+Registration now recognizes a Supabase signup session and opens the dashboard or validated invitation destination directly; no access/refresh tokens are returned in the application JSON response. If Confirm email is restored and signup returns no session, confirmation/resend guidance remains available. Provider failures retain the form. Email-format validation, the 10-character password minimum, password hashing, recovery and circle authorization remain in place. Local configuration sets enable_confirmations=false; hosted Supabase needs the same explicit configuration change. Tests cover immediate sessions, invitation continuation without auto-acceptance, confirmation fallback and provider failure. Hosted activation/release results are recorded in the external launch status.
+
+The same update patches Next.js and eslint-config-next from 16.4.2 to 16.4.5 following the vendor security advisory GHSA-f3mh-rxg3-f5g2 and related findings from npm audit. Production dependency audit reports zero vulnerabilities after the patch.
+
+Local results after the patch: 64 unit/API checks, 23 PostgreSQL/RLS checks, all 34 browser workflows, format/lint/type checks and optimized production build pass. The first browser attempt stopped because the framework emitted its security upgrade notice and exited; the patched production-build regression run completed successfully. No production accounts or emails were created by these tests.

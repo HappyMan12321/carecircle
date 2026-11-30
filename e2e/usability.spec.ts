@@ -461,3 +461,39 @@ test('sign-in story and primary actions remain readable against their background
   });
   for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5);
 });
+
+test('instant signup continues directly to the dashboard or invitation without email confirmation', async ({
+  page,
+}) => {
+  const invitation = `/invitations/${'a'.repeat(64)}`;
+  let next = '/dashboard';
+  await page.route('**/api/auth/register', (route) =>
+    route.fulfill({ json: { data: { signed_in: true, next }, error: null } }),
+  );
+  await page.route('**/dashboard', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<main><h1>Fictional signed-in dashboard</h1></main>',
+    }),
+  );
+  await page.route(`**${invitation}`, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<main><h1>Fictional invitation</h1></main>' }),
+  );
+  for (const destination of ['/dashboard', invitation]) {
+    next = destination;
+    await page.goto(
+      destination === '/dashboard'
+        ? '/register'
+        : `/register?next=${encodeURIComponent(destination)}`,
+    );
+    await page.getByLabel('Your name', { exact: true }).fill('Fictional Reviewer');
+    await page.getByLabel('Email address', { exact: true }).fill('fictional@example.com');
+    await page.getByLabel('Password', { exact: true }).fill('Fictional password example');
+    await page.getByRole('button', { name: 'Create my account', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${destination}$`));
+    await expect(page.getByRole('heading', { name: /Fictional/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Check your email', exact: true })).toHaveCount(
+      0,
+    );
+  }
+});

@@ -12,4 +12,5 @@ site_url = "http://localhost:3000"
 additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://localhost:3000/auth/confirm"]
 [auth.email]
 enable_signup = true
-enable_confirmations = true
+# Temporary instant signup. Re-enable to require proof of email ownership.
+enable_confirmations = false

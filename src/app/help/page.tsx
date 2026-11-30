@@ -17,9 +17,10 @@ export default function Help() {
         <h2>How do invitations work?</h2>
         <p>
           The owner creates a link and shares it directly. Invitation emails are not sent
-          automatically. Links expire after seven days and require the invited person to verify the
-          matching email address. Owners can review, replace or revoke pending invitations in Your
-          circle.
+          automatically. Links expire after seven days and require sign-in with the matching email
+          address. Email ownership is not currently verified during sign-up, so share invitation
+          links only with the intended person. Owners can review, replace or revoke pending
+          invitations in Your circle.
         </p>
         <h2>Will reminders reach my phone?</h2>
         <p>
